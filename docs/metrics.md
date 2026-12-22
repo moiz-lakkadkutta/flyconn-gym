@@ -257,3 +257,59 @@ not change malecns or flywire results.
 **Budget.** 4 runs of about 50–60 min each (5 variants × 20 seeds × 2 sides plus replays),
 at most 4 single-threaded processes in parallel. Each needs < 2 GB RSS, well inside the
 16 GB budget.
+
+## spread-v4b (registered 2026-12-22): a scale-free readout (sign of the raw turn asymmetry)
+
+**Why.** Every steering number in v2/v3 depends on how a brain's tiny DN readouts are scaled
+before the decoder. v3 showed the per-brain scale makes the effect large, and a shared scale
+makes it < 1°. v4b asks a question that no scale can change: on which side is the real
+brain's raw DNa02 asymmetry, and is that unusual among null wirings? Owner go-ahead
+2026-12-22 (follow-up b). flyconn 0.5.1. Level A labelling stays, though no decoder or
+steering enters the statistic.
+
+**Open loop, so nothing depends on a scale.** In closed loop the brain's steering changes
+what it sees, so even raw readouts depend on the scale. v4b therefore runs every brain open
+loop on recorded stimuli:
+- the two looming features `obs[:2]` from no_brain episodes (800 ms) on fresh seeds 30–39,
+  for each loom side;
+- that is 20 stimuli, the same for every brain.
+
+Each brain starts from rest for each stimulus, steps once per ms (as in the episodes), and
+its raw `turn_left` and `turn_right` readouts are averaged over the stimulus. Brains are the
+v2 k = 3, min_weight = 5 subgraphs with the committed I/O maps.
+
+**Statistic.** For stimulus j with loom side σ_j (+1 left, −1 right):
+`a_j = −σ_j · sign(mean raw turn_left − turn_right)`. a_j = +1 means the asymmetry points
+away from the loom (a left loom drives turn_right more). sign(0) = 0. Per brain,
+`D = mean_j a_j`, which ranges from −1 (always toward) to +1 (always away). D does not change
+under any positive rescaling of a brain's readouts, shared or per brain.
+
+**Nulls.** For each dataset and null type (rewired, sign_shuffled, lat_rewired), 1,000 draws
+with null seeds 0–999, each scored on the same 20 stimuli. The real brain is scored once.
+
+**Test.** Per dataset × null:
+- p≥ = (1 + #{D_null ≥ D_real}) / 1001, and p≤ likewise;
+- two-sided p = min(1, 2 · min(p≥, p≤));
+- 9 comparisons, Bonferroni α = 0.05/9 = 0.0056;
+- verdict "real > null" or "real < null" if p < α, otherwise "no evidence".
+
+The null distributions of D are reported in full.
+
+**Pre-stated reading.**
+- "real > null" means the real wiring's away-pointing DN asymmetry is rare among null
+  wirings, whatever the scale.
+- "No evidence" means the sign of the real asymmetry is not unusual for that null. A null
+  whose sign is a coin flip per side reaches D = +1 about 1/4 of the time. So the test cannot
+  beat such a null unless the real brain's sign holds where the null's does not.
+
+**Prediction (recorded before running).**
+- D_real: +1 for malecns and flywire; 0 for BANC (left loom away, right loom toward), from
+  the v3 per-side raw asymmetry.
+- vs rewired and sign_shuffled: no evidence in all datasets. Their sign is close to a coin
+  flip per side, so P(D_null ≥ 1) ≈ 0.25.
+- vs lat_rewired: real > null in all three datasets, since lat_rewired points toward the
+  loom almost always.
+- BANC's lat_rewired draws use 0.5.1's complete BANC side labels (see the 0.5.1 drift check).
+
+**Budget.** About 60k open-loop brain runs of 800 steps per dataset, with no physics. That
+is under 1 h per dataset, 3 processes in parallel, each < 2 GB RSS.

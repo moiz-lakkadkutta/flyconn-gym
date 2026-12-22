@@ -2,6 +2,21 @@
 
 Running log so a later session can resume. Newest entry first. Scope: `PLAN.md`.
 
+## 2026-12-22: spread-v4b, a scale-free sign readout (branch spread-v4b, on spread-v4a)
+
+- Owner follow-up (b), registered before any code. Each brain runs open loop on the same 20
+  recorded looming stimuli (no_brain episodes, seeds 30–39, both sides). D = mean of
+  −σ · sign(raw turn_left − turn_right), so no scale can change it. 1,000 draws per null, m = 9.
+- New: `scalefree.py` (stimulus recording, open-loop asymmetry, away score, two-sided
+  permutation test) and `scripts/spread_v4b.py`.
+- Result (`docs/results/spread-v4b.md`, reading in `spread-v4b-reading.md`):
+  - malecns D = +1: away on every stimulus, both sides.
+  - flywire and BANC D = 0: a fixed rightward bias on both sides; only its size moves with
+    the loom (away for flywire, toward for BANC). Prediction failed for flywire (+1 expected).
+  - No evidence vs rewired / sign_shuffled anywhere (about 1 in 5 null wirings also reach
+    +1); real > lat_rewired everywhere, because lat_rewired is always −1.
+  - malecns took 84 min, over the registered "< 1 h" budget.
+
 ## 2026-12-22: spread-v4a, coverage matching by edge sub-sampling (branch spread-v4a, on deps-flyconn-0.5.1)
 
 - Owner follow-up (a), registered before any code. Each seed keeps each edge of the v2
