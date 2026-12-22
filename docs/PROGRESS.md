@@ -2,6 +2,20 @@
 
 Running log so a later session can resume. Newest entry first. Scope: `PLAN.md`.
 
+## 2026-12-22: spread-v4a, coverage matching by edge sub-sampling (branch spread-v4a, on deps-flyconn-0.5.1)
+
+- Owner follow-up (a), registered before any code. Each seed keeps each edge of the v2
+  subgraph with p = T/C (malecns 0.4478, flywire 0.4574). Achieved coverage is 0.337 / 0.331
+  against BANC's 0.333. m = 12.
+- New: `subgraph.subsample_edges`, and `runner.run_condition` (the v3 loop, reusable).
+  Pipeline check: p = 1 reproduces v3 A exactly under flyconn 0.5.1.
+- Result (`docs/results/spread-v4a.md`, reading in `spread-v4a-reading.md`):
+  - malecns still turns away: +24.3° (+10.1 to +36.4).
+  - flywire is inconclusive: +7.3°, the interval covers 0, and the SD over sub-samples is 26°.
+  - So v3's "coverage can explain BANC's sign" holds only for threshold matching. BANC
+    resembles a strong-edge-only subgraph, not a randomly sparser one.
+  - Shared scale: the real brains steer < 0.5° again.
+
 ## 2026-12-22: flyconn 0.5.1 (branch deps-flyconn-0.5.1)
 
 - The pin moves from `>=0.4,<0.5` to `>=0.5.1,<0.6`. 0.5.1 re-pins the BANC v888 metadata:

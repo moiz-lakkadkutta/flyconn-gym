@@ -201,3 +201,59 @@ reported as "normalisation-dependent". The laterality reading uses real vs lat_r
 **Budget.** About 5.8 s per episode; condition A has 3 datasets × 30 seeds and B and C have
 20 seeds each, with 5 variants plus replays: about 7.5 CPU-hours, run as at most 4 parallel
 single-threaded processes on the shared laptop.
+
+## spread-v4a (registered 2026-12-22): coverage matching by edge sub-sampling
+
+**Why.** spread-v3 matched readout coverage by raising min_weight (malecns 25, flywire 15).
+At BANC-level coverage both datasets then turned toward the loom, like BANC. But a higher
+threshold removes *all weak edges*, so v3 cannot separate "less coverage" from "only strong
+edges". v4a matches coverage a second way, by removing edges at random, which keeps the
+weight mix of the v2 subgraph. Owner go-ahead 2026-12-22 (follow-up a). Everything not
+named here is as in spread-v3 (episode, replay baseline, decoder, calibration, Level A,
+seeds 10–29, 100,000 resamples, bootstrap seed 0). flyconn 0.5.1 (PR #6). malecns and
+flywire are unchanged by 0.5.1.
+
+**Sub-sampling.** Start from the v2 subgraph (k = 3, min_weight = 5). Keep each edge
+independently with probability `p_d = T / C_d`, where:
+- T = 0.3330 is BANC's coverage at min_weight 5 (`spread-v3-coverage.md`);
+- C_d is the dataset's coverage at min_weight 5: malecns 0.7437, so p = 0.4478; flywire
+  0.7280, so p = 0.4574.
+
+Coverage is linear in the kept input weight, so its expected value is T. Kept edges keep
+their weight and sign. The neuron set and the normalisation totals do not change.
+
+Each seed s gets its own sub-sample (`numpy.random.default_rng([7, s])`). So "real" is a
+fresh sparse sample of the real wiring on every seed. The nulls for seed s (rewired,
+sign_shuffled, lat_rewired; seed s as before) are built from seed s's sub-sample. The
+achieved coverage per seed is reported (mean, min, max). BANC is not sub-sampled: it is the
+target.
+
+**Conditions.** D-v2: per-brain scale. D-s: shared scale, the max over every brain in the
+run, as in v3 check 2a. Both conditions on both datasets, on seeds 10–29.
+
+**Comparisons.** E_real − E_null for null ∈ {rewired, sign_shuffled, lat_rewired}, per
+dataset and condition. m = 2 × 2 × 3 = 12, so the Bonferroni level is 1 − 0.05/12 =
+99.583 %. Brain effects E_v are reported at the same level.
+
+**Pre-stated reading (coverage question).** This uses E_real under D-v2 per dataset,
+compared with v3, where BANC's E_real at min_weight 5 was −31.9°:
+- If E_real < 0 (the whole interval below 0) in both malecns and flywire: the coverage
+  explanation of BANC's sign holds under a second matching method.
+- If E_real > 0 in both: v3's flip came from keeping only strong edges, not from coverage
+  as such. Coverage alone then does not explain BANC's sign.
+- Otherwise (mixed signs, or an interval that covers 0): inconclusive for that dataset,
+  reported per dataset.
+
+D-s is reported beside D-v2, and the wiring comparisons are descriptive for this question.
+
+**Prediction (recorded before running, low confidence).** E_real stays > 0 (away from the
+loom) in both datasets, smaller than in v3 A and with a larger SD across seeds. The reason:
+random thinning keeps the weak edges in proportion, so the subgraph's weight mix is unchanged.
+
+**Pipeline check (not counted).** p = 1 must reproduce the v3 A real-brain episode for
+seed 10 on each dataset (heading equal to 1e-9°). This also checks that flyconn 0.5.1 does
+not change malecns or flywire results.
+
+**Budget.** 4 runs of about 50–60 min each (5 variants × 20 seeds × 2 sides plus replays),
+at most 4 single-threaded processes in parallel. Each needs < 2 GB RSS, well inside the
+16 GB budget.
