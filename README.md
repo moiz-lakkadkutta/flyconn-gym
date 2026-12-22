@@ -90,6 +90,10 @@ input, and the rest of the brain is silent.
   at random instead of raising the threshold. MaleCNS still turns away (+24°), and FlyWire is
   inconclusive. So BANC's toward-turning looks like a strong-edge-only subgraph, not just a
   sparser one.
+- spread-v4b (`docs/results/spread-v4b-reading.md`): the sign of the raw DN asymmetry, open
+  loop, with no scale at all. Only MaleCNS points away on every stimulus; FlyWire and BANC
+  carry a fixed rightward bias. No wiring beats rewired or sign_shuffled nulls on this
+  readout.
 
 ## What v0 is made of (and its caveats)
 
