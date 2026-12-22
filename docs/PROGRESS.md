@@ -2,6 +2,22 @@
 
 Running log so a later session can resume. Newest entry first. Scope: `PLAN.md`.
 
+## 2026-12-22: flyconn 0.5.1 (branch deps-flyconn-0.5.1)
+
+- The pin moves from `>=0.4,<0.5` to `>=0.5.1,<0.6`. 0.5.1 re-pins the BANC v888 metadata:
+  the edges are identical, and `side` is filled in for neurons that had none.
+- Drift check against the shared cache (rebuilt with 0.5.1 on 2026-12-18):
+  - malecns and flywire: no change. Re-resolving the I/O maps gives the same ids, and the
+    subgraphs are 2,721 / 1,539 neurons as before.
+  - BANC subgraph: unchanged (803 neurons, 6,308 edges, coverage 0.3330), because the
+    committed I/O map is fixed.
+  - BANC: re-resolving the map *would* add 4 loom_left and 1 loom_right neurons. The
+    registered map in `data/iomaps/looming@1/` is kept as it is.
+  - BANC: every neuron in the subgraph now has a side (390 left, 413 right). So
+    `lat_rewired`'s side blocks for BANC differ from the ones spread-v3 used. The v3 BANC
+    `lat_rewired` numbers were made with the 0.4.0 labels. Later BANC `lat_rewired` results
+    are not directly comparable with them; real, rewired and sign_shuffled are.
+
 ## 2026-10-27: spread-v3 robustness (branch m4-spread-v3, stacked on m3-spread-v2)
 
 - The owner approved four checks. They were registered in `docs/metrics.md` and committed
