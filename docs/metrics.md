@@ -313,3 +313,54 @@ The null distributions of D are reported in full.
 
 **Budget.** About 60k open-loop brain runs of 800 steps per dataset, with no physics. That
 is under 1 h per dataset, 3 processes in parallel, each < 2 GB RSS.
+
+
+## spread-v4c (registered 2026-12-22): option B, a wider subgraph (k = 4)
+
+**Why.** v2–v4a all use k = 3 subgraphs. v3 found BANC's readout coverage is 0.333 there
+(malecns 0.744, flywire 0.728), and v4a showed coverage matching gives different answers
+depending on the method. Option B widens the subgraph instead. Owner go-ahead 2026-12-22
+(follow-up c). flyconn 0.5.1. Level A.
+
+**Size probe, done before this registration (sizes only, no episodes).** These are k = 4,
+min_weight = 5 subgraphs:
+
+| dataset | neurons | edges | readout coverage |
+|---|---|---|---|
+| BANC | 3,722 | 68,564 | 0.733 |
+| flywire | 11,643 | 356,157 | 0.982 |
+| malecns | 23,294 | 1,164,056 | 0.877 |
+
+The peak build was 1.8 GB RSS. k = 5 reaches 71,418 neurons for malecns, which is close to
+a whole-brain run, so it is out of scope. At k = 4 every dataset covers at least 73 % of
+its readout input.
+
+**Design.** As spread-v3 conditions A (per-brain scale) and B (shared scale), on seeds
+10–29, except k = 4. That means the v3 episode, replay baseline, decoder, calibration,
+variants (real, rewired, sign_shuffled, lat_rewired, no_brain), 100,000 resamples and
+bootstrap seed 0. The committed I/O maps are used unchanged. BANC's lat_rewired uses
+0.5.1's side labels. Code: `runner.run_condition` with the k = 4 subgraph.
+
+**Comparisons.** E_real − E_null for 3 datasets × 2 conditions × 3 nulls, so m = 18. The
+Bonferroni level is 1 − 0.05/18 = 99.722 %. Brain effects are reported at the same level.
+
+**Pre-stated readings.**
+1. *Do the v2 claims hold in a wider brain?* For each v2 claim (malecns and flywire
+   real > rewired and > sign_shuffled; BANC real < rewired), the status is reported with
+   v3's rule: "survives" if the same verdict holds in A and B; "normalisation-dependent" if
+   in A only; "does not replicate" otherwise.
+2. *Does BANC still turn toward at near-matched coverage?* This uses E_real under A:
+   - If BANC's E_real < 0 (interval below 0) while malecns and flywire are > 0, the dataset
+     disagreement is not a k = 3 coverage artefact.
+   - If BANC's E_real is > 0 or its interval covers 0, the k = 3 BANC result is
+     attributed to the 3-hop cut.
+   - If malecns or flywire change sign at k = 4, then their k = 3 sign is also a property
+     of the cut, and none of the v2 signs is robust to subgraph size.
+
+**Prediction (recorded before running, low confidence).** In A, malecns and flywire stay
+> 0. BANC moves to ≥ 0, since the coverage gap closes. In B, all real brains steer by under
+1°, as in v3.
+
+**Budget.** 6 runs; episodes are dominated by physics, with the brain step on 1.2 M edges
+adding about 1 s per episode. Estimate 1–2 h per run, at most 4 single-threaded processes in
+parallel, each < 4 GB RSS. That is inside the 16 GB budget.
