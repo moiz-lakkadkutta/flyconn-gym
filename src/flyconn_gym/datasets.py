@@ -17,9 +17,12 @@ IOMAP_DIR = Path(__file__).resolve().parents[2] / "data" / "iomaps" / "looming@1
 
 
 def load_looming(
-    dataset: str, min_weight: int = SUBGRAPH_MIN_WEIGHT
+    dataset: str, min_weight: int = SUBGRAPH_MIN_WEIGHT, k: int = SUBGRAPH_K
 ) -> tuple[ConnectivityMatrix, IOMap]:
-    """``"toy"`` or a real dataset ref (reads the cached flyconn store; needs FLYCONN_CACHE)."""
+    """``"toy"`` or a real dataset ref (reads the cached flyconn store; needs FLYCONN_CACHE).
+
+    ``k`` and ``min_weight`` only apply to real datasets (spread-v4c uses k = 4).
+    """
     if dataset == "toy":
         m = toy_connectome()
         return m, toy_iomap(m)
@@ -28,5 +31,5 @@ def load_looming(
     from flyconn_gym.subgraph import load_subgraph
 
     io = IOMap.load(IOMAP_DIR / f"{dataset}.json")
-    m = load_subgraph(Store.open(dataset), io, k=SUBGRAPH_K, min_weight=min_weight)
+    m = load_subgraph(Store.open(dataset), io, k=k, min_weight=min_weight)
     return m, io
