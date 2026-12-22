@@ -94,6 +94,10 @@ input, and the rest of the brain is silent.
   loop, with no scale at all. Only MaleCNS points away on every stimulus; FlyWire and BANC
   carry a fixed rightward bias. No wiring beats rewired or sign_shuffled nulls on this
   readout.
+- spread-v4c (`docs/results/spread-v4c-reading.md`): a wider 4-hop subgraph, which raises
+  BANC's readout coverage from 0.33 to 0.73. Nothing flips: MaleCNS and FlyWire still turn
+  away and BANC toward, at nearly the same size. Under a shared scale, 3 of the 5 v2 claims
+  now survive, at a few degrees.
 
 ## What v0 is made of (and its caveats)
 

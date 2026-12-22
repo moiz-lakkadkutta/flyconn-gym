@@ -2,6 +2,18 @@
 
 Running log so a later session can resume. Newest entry first. Scope: `PLAN.md`.
 
+## 2026-12-22: spread-v4c, a wider k = 4 subgraph (branch spread-v4c, on spread-v4b)
+
+- Owner follow-up (c), option B, registered before any code. k = 4, min_weight = 5, the v3
+  A/B design, seeds 10–29, m = 18. `load_looming` gained a `k` parameter.
+- Sizes: malecns 23,294 neurons / 1.16 M edges, flywire 11,643 / 356 k, BANC 3,722 / 69 k.
+  BANC's readout coverage rises from 0.33 to 0.73. Peak RSS 2.9 GB; runs 35–55 min, 4 parallel.
+- Result (`docs/results/spread-v4c.md`, reading in `spread-v4c-reading.md`):
+  - E_real under A barely moves: malecns +28.5°, flywire +16.5°, BANC −32.1°. So BANC's
+    toward-turning is not a k = 3 coverage artefact (prediction "BANC ≥ 0" failed).
+  - Shared scale: 3 of 5 v2 claims survive (1 of 5 at k = 3); real brains steer +2.4° /
+    +1.8° / −0.2° (prediction "< 1°" failed for malecns and flywire).
+
 ## 2026-12-22: spread-v4b, a scale-free sign readout (branch spread-v4b, on spread-v4a)
 
 - Owner follow-up (b), registered before any code. Each brain runs open loop on the same 20
