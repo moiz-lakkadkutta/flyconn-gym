@@ -86,6 +86,10 @@ input, and the rest of the brain is silent.
   steer by less than 1°, and only one of the five v2 claims survives (malecns
   real > sign_shuffled, +0.54°). At BANC-level readout coverage, MaleCNS and FlyWire turn
   toward the loom as BANC does. All of this is Level A.
+- spread-v4a (`docs/results/spread-v4a-reading.md`): matching coverage by removing edges
+  at random instead of raising the threshold. MaleCNS still turns away (+24°), and FlyWire is
+  inconclusive. So BANC's toward-turning looks like a strong-edge-only subgraph, not just a
+  sparser one.
 
 ## What v0 is made of (and its caveats)
 
