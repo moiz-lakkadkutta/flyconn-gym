@@ -18,6 +18,7 @@ from typing import Any, Protocol, cast
 
 import numpy as np
 import pandas as pd
+import scipy.sparse as sp
 from flyconn.graph import ConnectivityMatrix
 
 from flyconn_gym.iomap import IOMap
@@ -134,3 +135,16 @@ def load_subgraph(
         },
     }
     return ConnectivityMatrix.from_frames(neurons, edges, min_weight=min_weight, provenance=prov)
+
+
+def subsample_edges(m: ConnectivityMatrix, p: float, seed: int) -> ConnectivityMatrix:
+    """Keep each edge independently with probability ``p`` (spread-v4a coverage matching).
+
+    Kept edges keep their weight; neurons, signs and normalisation totals are unchanged.
+    The generator is ``default_rng([7, seed])``, a stream separate from the null draws.
+    """
+    coo = sp.coo_matrix(m.weights)
+    keep = np.random.default_rng([7, seed]).random(coo.nnz) < p
+    w = sp.csr_matrix((coo.data[keep], (coo.row[keep], coo.col[keep])), shape=m.weights.shape)
+    prov = dict(m.provenance, edge_subsample={"p": p, "seed": seed, "kept": int(keep.sum())})
+    return ConnectivityMatrix(m.neuron_ids, w, m.signs.copy(), m.meta, prov)
