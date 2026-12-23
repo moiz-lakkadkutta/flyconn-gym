@@ -42,6 +42,7 @@ h1:focus{outline:none;box-shadow:none}
 .plug span{display:block;font-size:15.5px;line-height:1.25;margin-top:4px}
 .plug:hover{transform:translateY(6px)}
 .plug.drag{transition:none}
+.plug i{font-style:normal;font-weight:700;font-size:13px;line-height:1.15;margin-top:5px}
 .plug.out{transform:translateY(12px) rotate(-2.5deg);box-shadow:inset 0 0 0 4px #fff,0 0 0 4px var(--navy)}
 #pit.simple{grid-template-columns:minmax(0,1fr)}#pit.simple .plug{width:min(100%,460px);justify-self:center;text-align:center;align-items:center}#pit.simple.asking{padding-top:20px}
 #ask{max-width:760px;margin:0 auto;text-align:center;color:var(--navy)}#ask p{margin:0 0 14px;font-size:clamp(19px,2vw,26px);line-height:1.25;font-weight:700}
@@ -124,13 +125,13 @@ const WHO={
  sign_shuffled:{name:'Shuffled signs',low:'the shuffled signs',pro:'Real connections, with excitatory and inhibitory signs shuffled across neurons.'}};
 const ORDER=['real','rewired','sign_shuffled'];
 const CABLE={
- legs:{name:'Leg link',pro:'Walking command to the leg controller. Both flies.',col:'#5a2aa8'},
- go:{name:'Go signal',pro:'Tonic drive, 1.0. Both flies.',col:'#0b1b4a'},
+ legs:{name:'Leg link',both:1,pro:'Walking command to the leg controller.',col:'#5a2aa8'},
+ go:{name:'Go signal',both:1,pro:'Tonic drive, 1.0.',col:'#0b1b4a'},
  brake:{name:'Brake wire',pro:'DNp01 readout lowers the drive, gain 0.5.',col:'#c8230f'},
  quiet:{name:'Steering volume',pro:'DNa02 turn scale, shared by all brains. Pull for its own scale.',col:'#0a5f58'}};
 let pro=false;
 const who=w=>{const q=WHO[w];return pro?{...q,sub:q.pro}:{name:q.pname||q.name,low:q.plow||q.low,sub:q.plain}};
-const KEYS=Object.keys(CABLE);
+const KEYS=Object.keys(CABLE),shared=k=>!!k&&!!CABLE[k].both;
 let raw,W=0,H=0,tall=false;
 const fresh=()=>({w:'real',seed:D.seeds[0],out:null,back:null,phase:'story',tried:{},met:{},races:0,right:0,luck:false,res:{},step:'pull',guess:null});
 let G=fresh();
@@ -198,6 +199,14 @@ function grid(top,hh){
   }
   g.textBaseline='alphabetic';
 }
+// Fly and ball are the same dark blue, so where they overlap the fly gets a white edge.
+function edge(p,s){
+  g.save();g.beginPath();g.arc(p[p.length-2]*s,-p[p.length-1]*s,s,0,7);g.clip();g.lineCap=g.lineJoin='round';g.strokeStyle=g.fillStyle='#fff';
+  for(let l=0;l<6;l++)for(let k=1;k<5;k++){const a=3*(2+l*5+k);g.lineWidth=[0,.2,.16,.11,.07][k]*s+4;g.beginPath();g.moveTo(p[a-3]*s,-p[a-2]*s);g.lineTo(p[a]*s,-p[a+1]*s);g.stroke()}
+  g.translate(p[0]*s,-p[1]*s);g.rotate(-Math.atan2(p[1]-p[4],p[0]-p[3]));g.scale(s,s);
+  for(const [x,a,b] of [[-1.05,.92,.46],[.05,.56,.46],[.72,.3,.55]]){g.beginPath();g.ellipse(x,0,a+2.5/s,b+2.5/s,0,0,7);g.fill()}
+  g.restore();
+}
 let REST;
 function draw(){
   if(!raw||!lanes.length||!W)return;
@@ -207,7 +216,7 @@ function draw(){
   const lo=-2.6,long=tall?X-(tall?46:0):W,cross=tall?L:X,s0=Math.min(long/(hi-lo),cross/(2*side)),s=s0*(tall?1:1+.45*zoom);
   const x0=tall?2.6*s:Math.max(2.6*s,(W-(hi-lo)*s0)/2*(1-zoom)+2.6*s);
   REST??=pose(clip(key('no_brain',D.seeds[0],null)),0);
-  g.clearRect(0,0,W,H);let anchor=null,again=()=>{};const marks=[];
+  g.clearRect(0,0,W,H);const anchor=[],again=[];const marks=[];
   if(!pro&&G.luck)grid(top,hh);else{
   lanes.forEach((l,i)=>{
     const rx=tall?i*L:0,ry=tall?top:top+i*X,rw=L,rh=X;
@@ -221,15 +230,16 @@ function draw(){
     for(const c of l.clips){g.strokeStyle='#fff';g.lineWidth=many?2:3.5;g.lineJoin='round';g.globalAlpha=many?.65:1;g.beginPath();const m=Math.min(T/D.frame_ms,c.n-1);for(let f=0;f<=m;f++)g.lineTo(c.a[f*c.C]*s,-c.a[f*c.C+1]*s);g.stroke();g.globalAlpha=1}
     for(const c of l.clips){const p=pose(c,T);
       if(!many&&l.ball&&G.phase!='bet'&&!(G.phase=='story'&&!T)){const bx=p[c.C-2]*s,by=-p[c.C-1]*s,r=s;g.fillStyle=NAVY;g.beginPath();g.arc(bx,by,r,0,7);g.fill();g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.arc(bx+.3*r,by-.3*r,.24*r,0,7);g.fill()}
-      g.globalAlpha=many?.6:1;fly(p,s,i);g.globalAlpha=1;
-      if(i&&!many)again=()=>{g.save();g.beginPath();g.rect(rx,ry,rw,rh);g.clip();place();fly(p,s,i);g.restore()};
-      if(i&&!many)anchor=tall?[rx+rw/2-p[1]*s,ry+rh-x0-p[0]*s]:[x0+p[0]*s,ry+rh/2-p[1]*s]}
+      const show=()=>{if(!many&&l.ball&&G.phase!='bet')edge(p,s);fly(p,s,i)};g.globalAlpha=many?.6:1;show();g.globalAlpha=1;
+      if(!many)again[i]=()=>{g.save();g.beginPath();g.rect(rx,ry,rw,rh);g.clip();place();show();g.restore()};
+      if(!many)anchor[i]=tall?[rx+rw/2-p[1]*s,ry+rh-x0-p[0]*s]:[x0+p[0]*s,ry+rh/2-p[1]*s]}
     g.restore();
-    if(pro&&G.phase!='bet'&&G.phase!='story')for(let m=5;m*s<far-(tall?84:40);m+=5)if(tall?i==0:i==n-1)marks.push([m+' mm',tall?4:x0+m*s+5,tall?ry+rh-x0-m*s-22:ry+rh-24]);
+    if(pro&&G.phase!='bet'&&G.phase!='story')for(let m=5;m*s<far-(tall?lanes.some(q=>q.clips[0].hit)?125:84:40);m+=5)if(tall?i==0:i==n-1)marks.push([m+' mm',tall?4:x0+m*s+5,tall?ry+rh-x0-m*s-22:ry+rh-24]);
     if(G.phase!='bet'&&G.phase!='story'){
       const nm=who(l.w).name+(many?pro?`, ${N} starts`:`, ${N} tries`:''),d=mean(l.clips.map(c=>pose(c,T)[0])),y=tall?ry+10:ry+12;
       g.fillStyle=NAVY;g.textBaseline='top';g.font=`800 ${tall?17:24}px Archivo,Arial`;g.fillText(nm,rx+(tall?10:18),y);
       if(l.w==(G.back=='none'?'no_brain':G.back=='wired'?G.w:0)&&!G.luck){g.font=`700 ${tall?13:16}px Archivo,Arial`;g.fillText('Your pick',rx+(tall?10:18),y+(tall?pro?42:22:30))}
+      if(!many&&l.clips[0].hit&&T>=(l.clips[0].n-1)*D.frame_ms){g.font=`700 ${tall?13:16}px Archivo,Arial`;g.fillText('Reached by the ball',rx+(tall?10:18),y+(tall?pro?42:22:30)+(l.w==(G.back=='none'?'no_brain':G.w)?tall?18:22:0))}
       g.font=`800 ${tall?17:34}px Archivo,Arial`;g.textAlign=tall?'left':'right';
       if(pro)g.fillText((many?'mean ':'')+mm(d),tall?rx+10:rx+rw-20,tall?y+20:ry+10);g.textAlign='left';g.textBaseline='alphabetic';
     }
@@ -237,26 +247,33 @@ function draw(){
   });
   g.fillStyle='#fff';if(n>1)tall?g.fillRect(W/2-3,top,6,hh):g.fillRect(0,top+X-3,W,6);}
   const yb=top+hh;
-  if(!$('pit').hidden){g.fillStyle='#fff';g.fillRect(0,yb+bar,W,H);if(anchor){cables(anchor);again()}}
+  if(!$('pit').hidden){g.fillStyle='#fff';g.fillRect(0,yb+bar,W,H);if(anchor.length){cables(anchor,s,yb);for(const f of again)f()}}
   // Distance labels go on top, each on its own patch, so nothing prints through them.
   g.font='600 14px Archivo,Arial';g.textBaseline='middle';for(const [q,x,y] of marks){g.fillStyle=tall?'#5c9dff':'#3f86f5';g.fillRect(x,y,g.measureText(q).width+6,18);g.fillStyle=NAVY;g.fillText(q,x+3,y+10)}
   // Drawn into the picture on purpose, so a screen recording keeps it.
   g.fillStyle=NAVY;g.fillRect(0,yb,W,bar);g.fillStyle='#fff';g.font=`600 ${tall?13:15}px Archivo,Arial`;g.textAlign='center';g.textBaseline='middle';
-  const one=G.out=='legs'?pro?'Leg link out: no walking command arrives.':'Leg link out: no order to walk arrives.':pro?'A hand-written leg program does the stepping.':'People wrote the program that moves the legs.',f=G.out=='quiet'&&!G.luck?D.clips[key(G.w,G.seed,'quiet')].factor:0;
+  const one=G.out=='legs'?'Leg link out for both flies: no walking command arrives.':G.out=='go'?'Go signal out for both flies: no constant push to walk.':pro?'A hand-written leg program does the stepping.':'People wrote the program that moves the legs.',f=G.out=='quiet'&&!G.luck?D.clips[key(G.w,G.seed,'quiet')].factor:0;
   const two=(G.out=='quiet'?f?`Steering turned up ${f.toFixed(f<10?1:0)}× by us. `:'Steering turned up by us. ':'')+(pro?'Simulation, 5× slow.':'Computer simulation in slow motion.');
   if(tall){g.fillText(one,W/2,yb+13,W-10);g.fillText(two,W/2,yb+30,W-10)}else g.fillText(one+' '+two,W/2,yb+bar/2+1,W-20);
   g.textAlign='left';g.textBaseline='alphabetic';
 }
-function cables([ax,ay]){
-  const w=tall?7:11;g.lineCap='round';
-  KEYS.forEach((k,i)=>{
-    if($('plug-'+k).hidden)return;
-    const b=$('plug-'+k).getBoundingClientRect(),px=b.left+b.width/2,py=b.top+3,sx=ax+(i-1.5)*(tall?7:15),o=out[k]||0;
-    g.strokeStyle=CABLE[k].col;g.lineWidth=w;g.beginPath();
-    if(!o){g.moveTo(sx,ay);g.bezierCurveTo(sx,ay+(py-ay)*.55,px,py-(tall?46:90),px,py);g.stroke()}
-    else{ // torn off: a short stub on the fly, the rest hangs from the plug
-      const q=tall?26:46;g.moveTo(sx,ay);g.bezierCurveTo(sx+6,ay+q*.7,sx+q*.8*o,ay+q,sx+q*o,ay+q*.45);g.stroke();
-      const up=(tall?16:34);g.beginPath();g.moveTo(px,py);g.bezierCurveTo(px,py-up,px+up*.9,py-up*1.1*(1.2-o*.2),px+up*1.5,py-up*.35);g.stroke()}
+// Shared cables split and run to both flies. The other two end at the fly with a brain.
+function cables(at,s,yb){
+  const w=tall?7:11,q=Math.max(tall?26:46,1.5*s);g.lineCap='round';
+  const line=(col,f)=>{for(const [c,x] of [['#fff',w+3],[col,w]]){g.strokeStyle=c;g.lineWidth=x;g.beginPath();f();g.stroke()}};
+  // The loose one goes last, so its torn ends stay visible.
+  [...KEYS].sort((a,b)=>(G.out==a)-(G.out==b)).forEach(k=>{
+    const i=KEYS.indexOf(k);if($('plug-'+k).hidden)return;
+    const b=$('plug-'+k).getBoundingClientRect(),px=b.left+b.width/2,py=b.top+3,o=out[k]||0,ends=CABLE[k].both?[0,1]:[1],col=CABLE[k].col;
+    for(const e of ends){
+      const [ax,ay]=at[e],sx=ax+(i-1.5)*(tall?7:15);
+      if(o)line(col,()=>{g.moveTo(sx,ay);g.bezierCurveTo(sx+6,ay+q*.7,sx+q*.8*o,ay+q,sx+q*o,ay+q*.45)});
+      else if(!e&&!tall){ // up to the top lane, behind the tail of the fly below
+        const wx=Math.max(14+i*18,Math.min(at[1][0]-2.9*s-(1-i)*20,ax-1.2*s)),my=at[1][1];
+        line(col,()=>{g.moveTo(px,py);g.bezierCurveTo(px,py-90,wx,yb-10,wx,my);g.bezierCurveTo(wx,my-(my-ay)*.55,sx,ay+(my-ay)*.5,sx,ay)});
+      }else line(col,()=>{g.moveTo(sx,ay);g.bezierCurveTo(sx,ay+(py-ay)*.55,px,py-(tall?46:90),px,py)});
+    }
+    if(o){const up=tall?16:34;line(col,()=>{g.moveTo(px,py);g.bezierCurveTo(px,py-up,px+up*.9,py-up*1.1*(1.2-o*.2),px+up*1.5,py-up*.35)})}
     g.fillStyle=NAVY;g.fillRect(px-(tall?11:18),py-(tall?8:13),tall?22:36,tall?11:17);
   });
 }
@@ -314,7 +331,7 @@ function back(pick){
   start(finish,900,callRace());
 }
 function callRace(){let t=-1,told=false;return()=>{const q=Math.floor(T/110);if(q==t)return;t=q;
-  const [a,b]=lanes.map(l=>pose(l.clips[0],T)[0]),d=Math.abs(a-b),h=T<90?'They are off.':d<.35?'Neck and neck.':!pro?`${a>b?'The empty head':'The brain'} is ahead.`:`${a>b?'No brain':who(G.w).name} leads by ${d.toFixed(1)} mm.`;
+  const [a,b]=lanes.map(l=>pose(l.clips[0],T)[0]),d=Math.abs(a-b),h=shared(G.out)?(G.out=='legs'?'No order to walk arrives.':'No push to walk.'):T<90?'They are off.':d<.35?'Neck and neck.':!pro?`${a>b?'The empty head':'The brain'} is ahead.`:`${a>b?'No brain':who(G.w).name} leads by ${d.toFixed(1)} mm.`;
   $('head').textContent=h;if(!told&&T>380){told=true;$('live').textContent='Halfway. '+h}}}
 const far=(a,b)=>Math.abs(a-b)<.35?'Both flies got equally far.':`The fly with the brain got ${Math.round(b/a*100)} percent as far as the empty-headed one.`;
 const both=o=>{const a=dist('no_brain',G.seed,o),b=dist(G.w,G.seed,o);return pro?`No brain ${mm(a)}, ${who(G.w).low} ${mm(b)}.`:far(a,b)};
@@ -331,8 +348,9 @@ function finish(){
     else{G.step='end';h=v=='none'?'No brain wins again.':h;s=(v==G.guess?'You called it. ':'Not this time. ')+'Even a shuffled brain slows its fly down. So slowing down does not prove that the brain is clever.'}
   }else{
     G.tried[G.out]=1;G.res[G.out]=b;
-    if(G.out=='legs'){h='Nobody takes a step.';s='The wiring only outputs a speed and a turn command. With zero command both runs are identical, so both lanes show the same standing recording.'}
-    if(G.out=='go'){const r=b<-.4;h=r?'It creeps backwards.':'Nobody gets anywhere.';s=r?'With tonic drive at zero, the brake term makes the net drive negative.':'The tonic drive did the walking, not the brain.'}
+    const ball=[0,1].every(x=>lanes[x].clips[0].hit)?' Then the ball reaches both, and the run ends there.':'';
+    if(G.out=='legs'){h='Both flies stand still.';s='Both used this cable. The legs only move when an order to walk arrives, brain or no brain.'+ball+' (Both lanes show the same standing recording.)'}
+    if(G.out=='go'){const r=b<-.4;h=r?'Neither fly walks forward.':'Neither fly gets anywhere.';s='Both used this constant push. '+(r?`The fly with no brain just stands. The other creeps ${mm(-b)} backwards: our brake rule still acts on it.`:'Without it, the brain does not walk its fly forward.')+ball}
     if(G.out=='brake'){h=v=='tie'?pro?'Dead heat.':"It's a tie.":v=='none'?'No brain still wins.':`${who(G.w).name} wins.`;
       s=!pro?"The brain only gave a warning. Real flies often jump away or freeze. The people who built this one chose 'slow down', and that was the red cable."
         :`${Low} went from ${mm(was)} to ${mm(b)}. `+(v=='tie'?'The escape readout reached the legs only through this hand-written rule.':'The rest is probably its strong backward readout, which also lowers the drive and has no cable here.');
@@ -349,7 +367,7 @@ function land(){hold();if(document.activeElement==$('head'))[...$('pit').querySe
 function pull(k){
   if(!pro&&(G.out||G.phase!='done'))return;
   const again=G.out==k;G.out=again?null:k;out[k]=0;G.luck=false;G.phase='race';setLanes();pit();
-  say(!pro?'Red cable out.':k=='quiet'?`Steering volume ${again?'back down':'up'}.`:`${CABLE[k].name} ${again?'back in':'out'}.`,again?'Same start, everything plugged in.':(pro?'Same start again. ':'Same race again. ')+'The faint fly is the run before you pulled anything.',!mq.matches);
+  say(!pro?'Red cable out.':k=='quiet'?`Steering volume ${again?'back down':'up'}.`:`${CABLE[k].name} ${again?'back in':'out'}.`,again?'Same start, everything plugged in.':(shared(k)?'Both flies lose this cable. ':'Only the fly with a brain loses this cable. ')+(pro?'Same start again. ':'Same race again. ')+'The faint fly is the run before you pulled anything.',!mq.matches);
   start(again?plain:finish,650,callRace());
 }
 function plain(){G.phase='done';pit();say('Everything is plugged in.',`${both(null)} Pull another one.`,true);draw()}
@@ -361,6 +379,7 @@ function luck(){
   start(()=>{G.phase='done';const v=D.seeds.map(s=>verdict(dist('no_brain',s,G.out),dist(G.w,s,G.out))),c=x=>v.filter(y=>y==x).length,n=c('none'),e=c('tie'),b=c('wired');
     const h=n==N?`No brain wins all ${N}.`:e==N?`Dead heat, all ${N}.`:`No brain ${n}, brain ${b}, level ${e}.`;
     if(!pro){const none=avg('no_brain',null),brain=avg(G.w,null);G.step='shuffle';pit();say(n==N?`No brain wins all ${N} races.`:h,`${G.guess=='none'?'You called it. ':''}No brain ${n}, with a brain ${b}${e?`, ties ${e}`:''}. ${n==N?'So it was not luck. ':''}(One brain tried ${N} times, not ${N} different flies.)`,true,far(none,brain).replace('got ','got, on average, '));draw();land();return}
+    if(shared(G.out)){pit();say(G.out=='legs'?`Both flies stand still, all ${N} starts.`:`Neither fly walks, all ${N} starts.`,`${o}, and both flies used it. Average: no brain ${mm(avg('no_brain',G.out))}, ${who(G.w).low} ${mm(avg(G.w,G.out))}.`,true);draw();return}
     pit();say(h,`${o}. Average: no brain ${mm(avg('no_brain',G.out))}, ${who(G.w).low} ${mm(avg(G.w,G.out))}. `+(G.w=='real'?`One brain with ${N} different first steps, not ${N} flies.`:`${N} first steps, each with its own shuffle.`),true);draw()},500);
 }
 function next(){
@@ -383,13 +402,13 @@ function ask(){
 function pit(){
   const p=$('pit');
   if(!p.children.length){
-    for(const k of KEYS){const b=document.createElement('button');b.className='plug';b.id='plug-'+k;b.style.background=CABLE[k].col;b.innerHTML='<b></b><span></span>';p.append(b);grab(b,k)}
+    for(const k of KEYS){const b=document.createElement('button');b.className='plug';b.id='plug-'+k;b.style.background=CABLE[k].col;b.innerHTML='<b></b><span></span><i></i>';p.append(b);grab(b,k)}
     const q=document.createElement('div');q.id='ask';p.append(q);
     const a=document.createElement('div');a.id='acts';p.append(a);
     for(const [id,f] of [['luck',luck],['rep',()=>{credits();open('report')}],['next',next]]){const b=document.createElement('button');b.id=id;b.onclick=once(f);if(id=='next')b.className='next';a.append(b)}
   }
   p.hidden=false;ask();
-  for(const k of KEYS){const b=$('plug-'+k),o=G.out==k,r=G.res[k];b.hidden=!pro&&(k!='brake'||!$('ask').hidden);b.classList.toggle('out',o);
+  for(const k of KEYS){const b=$('plug-'+k),o=G.out==k,r=G.res[k];b.hidden=!pro&&(k!='brake'||!$('ask').hidden);b.classList.toggle('out',o);b.children[2].textContent=CABLE[k].both?'Shared by both flies':'Only the fly with a brain';
     if(!pro){b.children[0].textContent=o?'Red cable is out':'Pull the red cable';b.children[1].textContent=o?'Watch what changes.':'Tap it, or drag it down.';continue}
     b.children[0].textContent=k=='quiet'&&o?'Steering volume is up':CABLE[k].name+(o?' is out':'');
     b.children[1].textContent=o?(k=='quiet'?'Tap to turn it back down.':'Tap to plug it back in.'):r!=null?`${CABLE[k].name} out: ${who(G.w).low} went ${mm(r)}.`:CABLE[k].pro}

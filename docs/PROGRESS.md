@@ -2,6 +2,15 @@
 
 Running log so a later session can resume. Newest entry first. Scope: `PLAN.md`.
 
+## 2026-12-23: shared cables (branch feat/no-brain)
+
+- The owner pulled the leg link and asked why the brainless fly stopped too. Both flies use the leg link
+  and the go signal, but the picture ran every cable to one fly. Shared cables now split to both flies,
+  come loose at both, and say "Shared by both flies". The result text answers that question first.
+- With either shared cable out the ball reaches the fly in 8 of 8 starts for every wiring, and the run ends
+  there. With both in it never does. Fly and ball are the same colour, so the fly now gets a white edge.
+- With a shared cable out, "Run all 8 starts" no longer calls standing still a win. No numbers changed.
+
 ## 2026-12-23: outsider fixes (branch feat/no-brain)
 
 - The 8 races are now eight small numbered races with the winner marked. Sideways drift is left out of
