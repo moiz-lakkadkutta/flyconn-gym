@@ -5,6 +5,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 import pytest
+from flyconn.graph import ConnectivityMatrix
 
 from flyconn_gym.iomap import IOMap
 from flyconn_gym.subgraph import khop_ids, load_subgraph
@@ -102,3 +103,34 @@ def test_readout_coverage_is_inside_input_over_total() -> None:
     m = load_subgraph(FakeStore(EDGES, totals=True), _io(), k=3, min_weight=5)  # type: ignore[arg-type]
     # Readout t (id 2) gets 5 synapses from b inside the subgraph; its total is 100.
     assert readout_coverage(m, _io(), sets=("turn_left",)) == pytest.approx(5 / 100)
+
+
+def test_subsample_edges_keeps_a_seeded_subset_with_weights_and_neurons(
+    toy_matrix: ConnectivityMatrix,
+) -> None:
+    from flyconn_gym.subgraph import subsample_edges
+
+    m = toy_matrix
+    a = subsample_edges(m, p=0.5, seed=3)
+    b = subsample_edges(m, p=0.5, seed=3)
+    assert (a.weights != b.weights).nnz == 0, "seeded"
+    assert np.array_equal(a.neuron_ids, m.neuron_ids)
+    assert np.array_equal(a.signs, m.signs)
+    full = m.weights.tocoo()
+    kept = a.weights.tocoo()
+
+    def edges(c: Any) -> dict[tuple[int, int], float]:
+        pairs = zip(c.row.tolist(), c.col.tolist(), strict=True)
+        return dict(zip(pairs, c.data.tolist(), strict=True))
+
+    before, after = edges(full), edges(kept)
+    assert after.items() <= before.items(), "a subset, weights unchanged"
+    assert 0.3 < len(after) / len(before) < 0.7
+    assert a.provenance["edge_subsample"] == {"p": 0.5, "seed": 3, "kept": len(after)}
+
+
+def test_subsample_edges_p1_is_identity_and_p0_is_empty(toy_matrix: ConnectivityMatrix) -> None:
+    from flyconn_gym.subgraph import subsample_edges
+
+    assert (subsample_edges(toy_matrix, p=1.0, seed=0).weights != toy_matrix.weights).nnz == 0
+    assert subsample_edges(toy_matrix, p=0.0, seed=0).weights.nnz == 0

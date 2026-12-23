@@ -7,3 +7,4 @@ runs/
 *.mp4
 *.gif
 !docs/media/*.gif
+play/index.html

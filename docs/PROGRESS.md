@@ -2,6 +2,140 @@
 
 Running log so a later session can resume. Newest entry first. Scope: `PLAN.md`.
 
+## 2026-12-23: "Who gets the credit?" (branch feat/no-brain)
+
+- The owner found the "Who does what?" panel too wordy. It is now a guessing game with five behaviours. Each
+  answer shows two recordings, then one everyday comparison, then the old text folded under "Numbers".
+- Slowing and turning credit the brain and the builders. Turning also accepts luck: at the shared volume it goes
+  away from the ball in only 4 of 8 starts. The exact wiring is credited to our volume setting.
+- The turning replay is start 1, the largest of the eight (49 degrees); the numbers say so.
+
+## 2026-12-23: shared cables (branch feat/no-brain)
+
+- The owner pulled the leg link and asked why the brainless fly stopped too. Both flies use the leg link
+  and the go signal, but the picture ran every cable to one fly. Shared cables now split to both flies,
+  come loose at both, and say "Shared by both flies". The result text answers that question first.
+- With either shared cable out the ball reaches the fly in 8 of 8 starts for every wiring, and the run ends
+  there. With both in it never does. Fly and ball are the same colour, so the fly now gets a white edge.
+- With a shared cable out, "Run all 8 starts" no longer calls standing still a win. No numbers changed.
+
+## 2026-12-23: outsider fixes (branch feat/no-brain)
+
+- The 8 races are now eight small numbered races with the winner marked. Sideways drift is left out of
+  that picture only; the distances and winners are unchanged.
+- "What is real?" starts with three plain lines, the ending keeps one sentence, and the expert version
+  opens on the race and the choice of rival. The zig-zag mark in the head is gone.
+
+## 2026-12-23: one question at a time (branch feat/no-brain)
+
+- Two simulated outsiders followed the race but got lost once all the cables appeared. The simple version
+  now has one next step each time: pull the red cable, guess whether it was luck (8 races), guess what a
+  shuffled brain does, then the ending. Other cables, distances and the report are behind "I know this field".
+- The page now says that slowing was the builders' choice. Checked against published abstracts: flies take
+  off from looming objects (von Reyn et al. 2014, doi:10.1038/nn.3741) and flee or freeze in a closed arena
+  (Zacarias et al. 2018, doi:10.1038/s41467-018-05875-1).
+
+## 2026-12-23: playtest fixes (branch feat/no-brain)
+
+Three simulated players (reports in `docs/playtests/`). Each finding was rechecked against the saved runs.
+
+- Wording corrected. "Leg program unplugged" is now "Leg link": no walking command arrives, and both
+  lanes show one standing recording. "Volume limiter" is now "Steering volume", a setting and not a part.
+- "Shuffled brains slow the fly less" was removed. It holds on the shared scale (spread-v3 B). With each
+  brain on its own scale (spread-v3 A, seeds 10 to 29) it reverses: mean path 9.4 mm real, 8.3 mm shuffled.
+- Turns are always given as away from or toward the ball. The dead-heat line is 0.35 mm everywhere, so
+  the real wiring and both shuffles now lose all 8 starts with every cable in.
+- New opening: the brainless fly walks past the ball first, then the race. Cables arrive after the first
+  one is pulled, and there is an ending. "I know this field" gives names, methods and a choice of rival.
+- Keyboard: held and doubled presses do one thing, a short drag springs back, focus stays on the page
+  during a race, and distances are in the announced text.
+- The page says that the eight starts are one brain, not eight flies.
+
+## 2026-12-23: live-sport interface (branch feat/no-brain)
+
+- The owner picked direction A: back a fly, watch the race, pull a cable off the wired fly, run it
+  again. Same recordings and numbers as the first version; only the interface changed.
+- One cable is out at a time, and a faint fly shows the run with every cable in. "Next challenger"
+  changes both the start and the wiring. The match report fills in as cables are tried.
+- The display font is Archivo (SIL OFL 1.1), subset and embedded; licence in `play/fonts/OFL.txt`.
+
+## 2026-12-23: "This fly has no brain", first playable version (branch feat/no-brain)
+
+- Design: `docs/no-brain-design.md`. Record and build: `scripts/no_brain.py record`, then `build`;
+  open `play/index.html` (gitignored, 2 MB, self-contained). 208 episodes, seeds 10-17, MaleCNS k = 3.
+- Check: all 32 default recordings reproduce the spread-v3 B headings exactly (0.0 deg).
+- Exploratory, not registered (8 seeds, one loom side each, mean distance along the start heading):
+  no brain 10.4 mm, real 7.5, rewired 8.3, sign_shuffled 9.5. Real is the slowest on all 8 seeds.
+  Without the hand-written escape -> slowing rule, real equals no brain (10.4 mm).
+- FlyGym 2.1.0 quirk: this fly has no separate `c_head` body, and `get_body_positions` silently
+  returns the last body for it. The recorder now refuses segments the physics model lacks.
+- Waiting at Gate A: the owner plays it. Not done: the report for professionals (stage 4).
+
+## 2026-12-23: wording corrections in the result notes (branch feat/no-brain)
+
+- A review found overstated wording; each point was re-checked on the saved episodes. No table,
+  registered rule or verdict changed. Corrected: why shared-scale steering grew at k = 4 (smaller
+  scale, not a stronger brain), the "10–400×" null scales (not true of sign_shuffled), the
+  strong-edge reading of BANC, and one unreported dead seed in v4a. Added to `docs/metrics.md`:
+  "Limits of the claim rule".
+
+## 2026-12-22: spread-v4c, a wider k = 4 subgraph (branch spread-v4c, on spread-v4b)
+
+- Owner follow-up (c), option B, registered before any code. k = 4, min_weight = 5, the v3
+  A/B design, seeds 10–29, m = 18. `load_looming` gained a `k` parameter.
+- Sizes: malecns 23,294 neurons / 1.16 M edges, flywire 11,643 / 356 k, BANC 3,722 / 69 k.
+  BANC's readout coverage rises from 0.33 to 0.73. Peak RSS 2.9 GB; runs 35–55 min, 4 parallel.
+- Result (`docs/results/spread-v4c.md`, reading in `spread-v4c-reading.md`):
+  - E_real under A barely moves: malecns +28.5°, flywire +16.5°, BANC −32.1°. So BANC's
+    toward-turning is not a k = 3 coverage artefact (prediction "BANC ≥ 0" failed).
+  - Shared scale: 3 of 5 v2 claims survive (1 of 5 at k = 3); real brains steer +2.4° /
+    +1.8° / −0.2° (prediction "< 1°" failed for malecns and flywire).
+
+## 2026-12-22: spread-v4b, a scale-free sign readout (branch spread-v4b, on spread-v4a)
+
+- Owner follow-up (b), registered before any code. Each brain runs open loop on the same 20
+  recorded looming stimuli (no_brain episodes, seeds 30–39, both sides). D = mean of
+  −σ · sign(raw turn_left − turn_right), so no scale can change it. 1,000 draws per null, m = 9.
+- New: `scalefree.py` (stimulus recording, open-loop asymmetry, away score, two-sided
+  permutation test) and `scripts/spread_v4b.py`.
+- Result (`docs/results/spread-v4b.md`, reading in `spread-v4b-reading.md`):
+  - malecns D = +1: away on every stimulus, both sides.
+  - flywire and BANC D = 0: a fixed rightward bias on both sides; only its size moves with
+    the loom (away for flywire, toward for BANC). Prediction failed for flywire (+1 expected).
+  - No evidence vs rewired / sign_shuffled anywhere (about 1 in 5 null wirings also reach
+    +1); real > lat_rewired everywhere, because lat_rewired is always −1.
+  - malecns took 84 min, over the registered "< 1 h" budget.
+
+## 2026-12-22: spread-v4a, coverage matching by edge sub-sampling (branch spread-v4a, on deps-flyconn-0.5.1)
+
+- Owner follow-up (a), registered before any code. Each seed keeps each edge of the v2
+  subgraph with p = T/C (malecns 0.4478, flywire 0.4574). Achieved coverage is 0.337 / 0.331
+  against BANC's 0.333. m = 12.
+- New: `subgraph.subsample_edges`, and `runner.run_condition` (the v3 loop, reusable).
+  Pipeline check: p = 1 reproduces v3 A exactly under flyconn 0.5.1.
+- Result (`docs/results/spread-v4a.md`, reading in `spread-v4a-reading.md`):
+  - malecns still turns away: +24.3° (+10.1 to +36.4).
+  - flywire is inconclusive: +7.3°, the interval covers 0, and the SD over sub-samples is 26°.
+  - So v3's "coverage can explain BANC's sign" holds only for threshold matching. BANC
+    resembles a strong-edge-only subgraph, not a randomly sparser one.
+  - Shared scale: the real brains steer < 0.5° again.
+
+## 2026-12-22: flyconn 0.5.1 (branch deps-flyconn-0.5.1)
+
+- The pin moves from `>=0.4,<0.5` to `>=0.5.1,<0.6`. 0.5.1 re-pins the BANC v888 metadata:
+  the edges are identical, and `side` is filled in for neurons that had none.
+- Drift check against the shared cache (rebuilt with 0.5.1 on 2026-12-18):
+  - malecns and flywire: no change. Re-resolving the I/O maps gives the same ids, and the
+    subgraphs are 2,721 / 1,539 neurons as before.
+  - BANC subgraph: unchanged (803 neurons, 6,308 edges, coverage 0.3330), because the
+    committed I/O map is fixed.
+  - BANC: re-resolving the map *would* add 4 loom_left and 1 loom_right neurons. The
+    registered map in `data/iomaps/looming@1/` is kept as it is.
+  - BANC: every neuron in the subgraph now has a side (390 left, 413 right). So
+    `lat_rewired`'s side blocks for BANC differ from the ones spread-v3 used. The v3 BANC
+    `lat_rewired` numbers were made with the 0.4.0 labels. Later BANC `lat_rewired` results
+    are not directly comparable with them; real, rewired and sign_shuffled are.
+
 ## 2026-10-27: spread-v3 robustness (branch m4-spread-v3, stacked on m3-spread-v2)
 
 - The owner approved four checks. They were registered in `docs/metrics.md` and committed

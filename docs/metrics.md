@@ -201,3 +201,181 @@ reported as "normalisation-dependent". The laterality reading uses real vs lat_r
 **Budget.** About 5.8 s per episode; condition A has 3 datasets × 30 seeds and B and C have
 20 seeds each, with 5 variants plus replays: about 7.5 CPU-hours, run as at most 4 parallel
 single-threaded processes on the shared laptop.
+
+## spread-v4a (registered 2026-12-22): coverage matching by edge sub-sampling
+
+**Why.** spread-v3 matched readout coverage by raising min_weight (malecns 25, flywire 15).
+At BANC-level coverage both datasets then turned toward the loom, like BANC. But a higher
+threshold removes *all weak edges*, so v3 cannot separate "less coverage" from "only strong
+edges". v4a matches coverage a second way, by removing edges at random, which keeps the
+weight mix of the v2 subgraph. Owner go-ahead 2026-12-22 (follow-up a). Everything not
+named here is as in spread-v3 (episode, replay baseline, decoder, calibration, Level A,
+seeds 10–29, 100,000 resamples, bootstrap seed 0). flyconn 0.5.1 (PR #6). malecns and
+flywire are unchanged by 0.5.1.
+
+**Sub-sampling.** Start from the v2 subgraph (k = 3, min_weight = 5). Keep each edge
+independently with probability `p_d = T / C_d`, where:
+- T = 0.3330 is BANC's coverage at min_weight 5 (`spread-v3-coverage.md`);
+- C_d is the dataset's coverage at min_weight 5: malecns 0.7437, so p = 0.4478; flywire
+  0.7280, so p = 0.4574.
+
+Coverage is linear in the kept input weight, so its expected value is T. Kept edges keep
+their weight and sign. The neuron set and the normalisation totals do not change.
+
+Each seed s gets its own sub-sample (`numpy.random.default_rng([7, s])`). So "real" is a
+fresh sparse sample of the real wiring on every seed. The nulls for seed s (rewired,
+sign_shuffled, lat_rewired; seed s as before) are built from seed s's sub-sample. The
+achieved coverage per seed is reported (mean, min, max). BANC is not sub-sampled: it is the
+target.
+
+**Conditions.** D-v2: per-brain scale. D-s: shared scale, the max over every brain in the
+run, as in v3 check 2a. Both conditions on both datasets, on seeds 10–29.
+
+**Comparisons.** E_real − E_null for null ∈ {rewired, sign_shuffled, lat_rewired}, per
+dataset and condition. m = 2 × 2 × 3 = 12, so the Bonferroni level is 1 − 0.05/12 =
+99.583 %. Brain effects E_v are reported at the same level.
+
+**Pre-stated reading (coverage question).** This uses E_real under D-v2 per dataset,
+compared with v3, where BANC's E_real at min_weight 5 was −31.9°:
+- If E_real < 0 (the whole interval below 0) in both malecns and flywire: the coverage
+  explanation of BANC's sign holds under a second matching method.
+- If E_real > 0 in both: v3's flip came from keeping only strong edges, not from coverage
+  as such. Coverage alone then does not explain BANC's sign.
+- Otherwise (mixed signs, or an interval that covers 0): inconclusive for that dataset,
+  reported per dataset.
+
+D-s is reported beside D-v2, and the wiring comparisons are descriptive for this question.
+
+**Prediction (recorded before running, low confidence).** E_real stays > 0 (away from the
+loom) in both datasets, smaller than in v3 A and with a larger SD across seeds. The reason:
+random thinning keeps the weak edges in proportion, so the subgraph's weight mix is unchanged.
+
+**Pipeline check (not counted).** p = 1 must reproduce the v3 A real-brain episode for
+seed 10 on each dataset (heading equal to 1e-9°). This also checks that flyconn 0.5.1 does
+not change malecns or flywire results.
+
+**Budget.** 4 runs of about 50–60 min each (5 variants × 20 seeds × 2 sides plus replays),
+at most 4 single-threaded processes in parallel. Each needs < 2 GB RSS, well inside the
+16 GB budget.
+
+## spread-v4b (registered 2026-12-22): a scale-free readout (sign of the raw turn asymmetry)
+
+**Why.** Every steering number in v2/v3 depends on how a brain's tiny DN readouts are scaled
+before the decoder. v3 showed the per-brain scale makes the effect large, and a shared scale
+makes it < 1°. v4b asks a question that no scale can change: on which side is the real
+brain's raw DNa02 asymmetry, and is that unusual among null wirings? Owner go-ahead
+2026-12-22 (follow-up b). flyconn 0.5.1. Level A labelling stays, though no decoder or
+steering enters the statistic.
+
+**Open loop, so nothing depends on a scale.** In closed loop the brain's steering changes
+what it sees, so even raw readouts depend on the scale. v4b therefore runs every brain open
+loop on recorded stimuli:
+- the two looming features `obs[:2]` from no_brain episodes (800 ms) on fresh seeds 30–39,
+  for each loom side;
+- that is 20 stimuli, the same for every brain.
+
+Each brain starts from rest for each stimulus, steps once per ms (as in the episodes), and
+its raw `turn_left` and `turn_right` readouts are averaged over the stimulus. Brains are the
+v2 k = 3, min_weight = 5 subgraphs with the committed I/O maps.
+
+**Statistic.** For stimulus j with loom side σ_j (+1 left, −1 right):
+`a_j = −σ_j · sign(mean raw turn_left − turn_right)`. a_j = +1 means the asymmetry points
+away from the loom (a left loom drives turn_right more). sign(0) = 0. Per brain,
+`D = mean_j a_j`, which ranges from −1 (always toward) to +1 (always away). D does not change
+under any positive rescaling of a brain's readouts, shared or per brain.
+
+**Nulls.** For each dataset and null type (rewired, sign_shuffled, lat_rewired), 1,000 draws
+with null seeds 0–999, each scored on the same 20 stimuli. The real brain is scored once.
+
+**Test.** Per dataset × null:
+- p≥ = (1 + #{D_null ≥ D_real}) / 1001, and p≤ likewise;
+- two-sided p = min(1, 2 · min(p≥, p≤));
+- 9 comparisons, Bonferroni α = 0.05/9 = 0.0056;
+- verdict "real > null" or "real < null" if p < α, otherwise "no evidence".
+
+The null distributions of D are reported in full.
+
+**Pre-stated reading.**
+- "real > null" means the real wiring's away-pointing DN asymmetry is rare among null
+  wirings, whatever the scale.
+- "No evidence" means the sign of the real asymmetry is not unusual for that null. A null
+  whose sign is a coin flip per side reaches D = +1 about 1/4 of the time. So the test cannot
+  beat such a null unless the real brain's sign holds where the null's does not.
+
+**Prediction (recorded before running).**
+- D_real: +1 for malecns and flywire; 0 for BANC (left loom away, right loom toward), from
+  the v3 per-side raw asymmetry.
+- vs rewired and sign_shuffled: no evidence in all datasets. Their sign is close to a coin
+  flip per side, so P(D_null ≥ 1) ≈ 0.25.
+- vs lat_rewired: real > null in all three datasets, since lat_rewired points toward the
+  loom almost always.
+- BANC's lat_rewired draws use 0.5.1's complete BANC side labels (see the 0.5.1 drift check).
+
+**Budget.** About 60k open-loop brain runs of 800 steps per dataset, with no physics. That
+is under 1 h per dataset, 3 processes in parallel, each < 2 GB RSS.
+
+
+## spread-v4c (registered 2026-12-22): option B, a wider subgraph (k = 4)
+
+**Why.** v2–v4a all use k = 3 subgraphs. v3 found BANC's readout coverage is 0.333 there
+(malecns 0.744, flywire 0.728), and v4a showed coverage matching gives different answers
+depending on the method. Option B widens the subgraph instead. Owner go-ahead 2026-12-22
+(follow-up c). flyconn 0.5.1. Level A.
+
+**Size probe, done before this registration (sizes only, no episodes).** These are k = 4,
+min_weight = 5 subgraphs:
+
+| dataset | neurons | edges | readout coverage |
+|---|---|---|---|
+| BANC | 3,722 | 68,564 | 0.733 |
+| flywire | 11,643 | 356,157 | 0.982 |
+| malecns | 23,294 | 1,164,056 | 0.877 |
+
+The peak build was 1.8 GB RSS. k = 5 reaches 71,418 neurons for malecns, which is close to
+a whole-brain run, so it is out of scope. At k = 4 every dataset covers at least 73 % of
+its readout input.
+
+**Design.** As spread-v3 conditions A (per-brain scale) and B (shared scale), on seeds
+10–29, except k = 4. That means the v3 episode, replay baseline, decoder, calibration,
+variants (real, rewired, sign_shuffled, lat_rewired, no_brain), 100,000 resamples and
+bootstrap seed 0. The committed I/O maps are used unchanged. BANC's lat_rewired uses
+0.5.1's side labels. Code: `runner.run_condition` with the k = 4 subgraph.
+
+**Comparisons.** E_real − E_null for 3 datasets × 2 conditions × 3 nulls, so m = 18. The
+Bonferroni level is 1 − 0.05/18 = 99.722 %. Brain effects are reported at the same level.
+
+**Pre-stated readings.**
+1. *Do the v2 claims hold in a wider brain?* For each v2 claim (malecns and flywire
+   real > rewired and > sign_shuffled; BANC real < rewired), the status is reported with
+   v3's rule: "survives" if the same verdict holds in A and B; "normalisation-dependent" if
+   in A only; "does not replicate" otherwise.
+2. *Does BANC still turn toward at near-matched coverage?* This uses E_real under A:
+   - If BANC's E_real < 0 (interval below 0) while malecns and flywire are > 0, the dataset
+     disagreement is not a k = 3 coverage artefact.
+   - If BANC's E_real is > 0 or its interval covers 0, the k = 3 BANC result is
+     attributed to the 3-hop cut.
+   - If malecns or flywire change sign at k = 4, then their k = 3 sign is also a property
+     of the cut, and none of the v2 signs is robust to subgraph size.
+
+**Prediction (recorded before running, low confidence).** In A, malecns and flywire stay
+> 0. BANC moves to ≥ 0, since the coverage gap closes. In B, all real brains steer by under
+1°, as in v3.
+
+**Budget.** 6 runs; episodes are dominated by physics, with the brain step on 1.2 M edges
+adding about 1 s per episode. Estimate 1–2 h per run, at most 4 single-threaded processes in
+parallel, each < 4 GB RSS. That is inside the 16 GB budget.
+
+## Limits of the claim rule (added 2026-12-23, after all runs above)
+
+This section changes no registered rule and no registered verdict. It says how to read them.
+
+- **The intervals are too narrow.** The percentile bootstrap of a mean undercovers at n = 10–20.
+  In a simulation with normal data, the chance of at least one false claim in a whole design was
+  about 11–21 % instead of the intended 5 %. A paired t interval at the same Bonferroni level
+  reverses two verdicts: spread-v2 flywire real > sign_shuffled, and spread-v4c B malecns
+  real > rewired.
+- **The rule compares means.** "real > null" means the real wiring beats the *average* null draw.
+  It does not mean that it beats every draw. In spread-v4c B, 5 of 20 malecns rewired draws turn
+  away at least as much as the real brain's mean.
+- New designs should report a paired t (or similar) interval and the share of null draws that
+  match the real wiring.

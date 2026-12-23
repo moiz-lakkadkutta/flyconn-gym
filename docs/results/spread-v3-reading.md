@@ -38,11 +38,13 @@ In plain terms:
 - So the v2 headline (malecns +29°, flywire +15°, BANC −31°) is a property of amplifying
   each brain's own raw turn signal to full scale. The *direction* of that signal is stable:
   malecns and flywire lean away and BANC leans toward, in A and B and on both seed sets. But
-  the raw signal is 10–400× smaller than the nulls' raw turn scales, and the steering size
-  comes from the normalisation.
+  the raw signal is far smaller than the raw turn scales of `rewired` and `lat_rewired`, and the
+  steering size comes from the normalisation.
 
 Why B squashes the real brains (exploratory): the real brains' raw turn scales are
-6e-5 to 1e-3, and the null draws' are 10–400× larger. `lat_rewired` sets the shared scale in
+6e-5 to 1e-3. The `rewired` and `lat_rewired` draws' are typically 24–290× larger (medians), but
+`sign_shuffled`'s are about the same size as the real ones (0.5–1.4×; corrected 2026-12-23, an
+earlier version said 10–400× for all nulls). `lat_rewired` sets the shared scale in
 every B and C-s run. Without it, `rewired` alone would still have set a scale about 30×
 the real one (malecns 0.032 vs 0.001), so the outcome does not hinge on adding the new null.
 This was disclosed in the registration (using the real brain's scale would clip the nulls).
