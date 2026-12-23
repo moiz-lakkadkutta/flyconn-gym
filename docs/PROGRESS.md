@@ -2,6 +2,18 @@
 
 Running log so a later session can resume. Newest entry first. Scope: `PLAN.md`.
 
+## 2026-12-23: "This fly has no brain", first playable version (branch feat/no-brain)
+
+- Design: `docs/no-brain-design.md`. Record and build: `scripts/no_brain.py record`, then `build`;
+  open `play/index.html` (gitignored, 2 MB, self-contained). 208 episodes, seeds 10-17, MaleCNS k = 3.
+- Check: all 32 default recordings reproduce the spread-v3 B headings exactly (0.0 deg).
+- Exploratory, not registered (8 seeds, one loom side each, mean distance along the start heading):
+  no brain 10.4 mm, real 7.5, rewired 8.3, sign_shuffled 9.5. Real is the slowest on all 8 seeds.
+  Without the hand-written escape -> slowing rule, real equals no brain (10.4 mm).
+- FlyGym 2.1.0 quirk: this fly has no separate `c_head` body, and `get_body_positions` silently
+  returns the last body for it. The recorder now refuses segments the physics model lacks.
+- Waiting at Gate A: the owner plays it. Not done: the report for professionals (stage 4).
+
 ## 2026-12-23: wording corrections in the result notes (branch feat/no-brain)
 
 - A review found overstated wording; each point was re-checked on the saved episodes. No table,
