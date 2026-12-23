@@ -2,6 +2,13 @@
 
 Running log so a later session can resume. Newest entry first. Scope: `PLAN.md`.
 
+## 2026-12-23: outsider fixes (branch feat/no-brain)
+
+- The 8 races are now eight small numbered races with the winner marked. Sideways drift is left out of
+  that picture only; the distances and winners are unchanged.
+- "What is real?" starts with three plain lines, the ending keeps one sentence, and the expert version
+  opens on the race and the choice of rival. The zig-zag mark in the head is gone.
+
 ## 2026-12-23: one question at a time (branch feat/no-brain)
 
 - Two simulated outsiders followed the race but got lost once all the cables appeared. The simple version
