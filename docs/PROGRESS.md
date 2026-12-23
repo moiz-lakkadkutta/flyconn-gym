@@ -2,6 +2,14 @@
 
 Running log so a later session can resume. Newest entry first. Scope: `PLAN.md`.
 
+## 2026-12-23: "Who gets the credit?" (branch feat/no-brain)
+
+- The owner found the "Who does what?" panel too wordy. It is now a guessing game with five behaviours. Each
+  answer shows two recordings, then one everyday comparison, then the old text folded under "Numbers".
+- Slowing and turning credit the brain and the builders. Turning also accepts luck: at the shared volume it goes
+  away from the ball in only 4 of 8 starts. The exact wiring is credited to our volume setting.
+- The turning replay is start 1, the largest of the eight (49 degrees); the numbers say so.
+
 ## 2026-12-23: shared cables (branch feat/no-brain)
 
 - The owner pulled the leg link and asked why the brainless fly stopped too. Both flies use the leg link
