@@ -148,6 +148,8 @@ def build() -> None:
     }
     PLAY.mkdir(exist_ok=True)
     html = (PLAY / "template.html").read_text()
+    font = base64.b64encode((PLAY / "fonts" / "archivo-latin.woff2").read_bytes()).decode()
+    html = html.replace("/*FONT*/", font)
     html = html.replace("/*DATA*/null", json.dumps(data, separators=(",", ":")))
     (PLAY / "index.html").write_text(html)
     print(f"wrote play/index.html: {len(clips)} clips, {len(html) / 1e6:.1f} MB")

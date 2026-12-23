@@ -2,249 +2,315 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>This fly has no brain</title>
 <style>
-:root{--track:#b9472f;--deep:#8f321f;--chalk:#fff6e6;--ink:#1c1a22;--lime:#d8f04a;--paper:#fff6e6;--mute:#6a5d58}
+@font-face{font-family:Archivo;src:url(data:font/woff2;base64,/*FONT*/) format("woff2");font-weight:400 800;font-stretch:100% 125%}
+:root{--lane:#5c9dff;--lane2:#3f86f5;--navy:#0b1b4a;--legs:#5a2aa8;--go:#0b1b4a;--brake:#c8230f;--quiet:#0a5f58}
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.5 "Helvetica Neue",Arial,sans-serif}
-h1,h2,.big{font-family:"Avenir Next Condensed","Arial Narrow","Roboto Condensed",sans-serif;font-weight:800;line-height:1;margin:0;letter-spacing:-.01em}
-header,main,footer{max-width:1180px;margin:auto;padding:0 24px}
-header{padding-top:28px;padding-bottom:16px}
-h1{font-size:clamp(42px,7vw,88px)}
-h2{font-size:30px}
-#wrap{background:var(--track);border-block:6px solid var(--ink)}
-canvas{display:block;width:100%;max-width:1400px;margin:auto}
-main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px 56px;padding-top:24px;padding-bottom:48px;align-items:start}
-main.solo{grid-template-columns:minmax(0,46rem)}
-p{margin:10px 0;max-width:60ch}
-.big{font-size:clamp(28px,3.4vw,42px);margin-bottom:8px;line-height:1.08}
-button{font:inherit;font-weight:700;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:4px;padding:10px 16px;cursor:pointer;min-height:48px}
-button:hover:not(:disabled){background:var(--lime)}
-button.go{background:var(--ink);color:#fff}
-button.go:hover:not(:disabled){background:var(--deep)}
-button[aria-pressed=true]{background:var(--lime)}
-button:disabled{opacity:.45;cursor:default}
-:focus-visible{outline:4px solid #1b5cff;outline-offset:3px}
-.row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
-fieldset{border:0;padding:0;margin:0 0 14px}
-legend{font-weight:700;padding:0;margin-bottom:6px}
-.part{display:flex;width:100%;justify-content:space-between;gap:14px;text-align:left;margin:0 0 -3px;border-radius:0;font-weight:400}
-.part b{display:block}.part span:last-child{font-weight:700;white-space:nowrap;align-self:center}
-.part[aria-checked=false]{background:#eadfce;color:var(--mute)}
-#credits{list-style:none;padding:0;margin:10px 0}
-#credits li{border-top:2px solid var(--ink);padding:9px 0;display:grid;grid-template-columns:9.5em 1fr;gap:14px}
-#credits li.q{color:var(--mute)}
-#credits b{font-weight:700}
-footer{border-top:6px solid var(--ink);padding-top:32px;padding-bottom:56px}
-footer>div{display:grid;grid-template-columns:1fr 1fr;gap:8px 56px}
-[hidden]{display:none!important}
-@media(max-width:820px){main,footer>div{grid-template-columns:minmax(0,1fr)}header,main,footer{padding-left:16px;padding-right:16px}#credits li{grid-template-columns:8em 1fr}}
+html,body{margin:0}
+body{background:var(--lane2);color:var(--navy);font:500 18px/1.35 Archivo,Arial,sans-serif;overflow-x:hidden;touch-action:manipulation}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:4px solid #fff;outline-offset:-8px;box-shadow:inset 0 0 0 4px var(--navy)}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#app{position:relative;min-height:100dvh;display:flex;flex-direction:column}
+#board{flex:none;background:var(--navy);color:#fff;padding:14px 28px 15px;display:flex;align-items:center;justify-content:space-between;gap:20px;height:134px;position:relative}
+h1{font-stretch:125%;font-weight:800;letter-spacing:-.02em;line-height:1.02;font-size:clamp(28px,4.1vw,58px);margin:0;text-wrap:balance}
+#sub{margin:6px 0 0;font-size:clamp(15px,1.45vw,20px);max-width:104ch}
+#info{flex:none;background:none;border:2px solid #fff;border-radius:24px;padding:0 18px;min-height:44px;font-size:16px;font-weight:700}
+#info:hover{background:#fff;color:var(--navy)}
+#track{flex:1 0 270px;display:grid;grid-template-rows:1fr 1fr;padding-bottom:30px}
+.lane{background:none;border:0;padding:0 24px 0 max(36%,430px);text-align:left;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:8px;min-width:0}
+.lane b{font-stretch:125%;font-weight:800;letter-spacing:-.02em;font-size:clamp(30px,5.6vw,80px);line-height:1}
+.lane i{font-style:normal;font-size:clamp(15px,1.7vw,24px);max-width:34ch}
+.lane em{font-style:normal;font-weight:700;font-size:clamp(17px,1.7vw,24px);background:#fff;padding:13px 22px;margin-top:8px}
+.lane:hover em,.lane:focus-visible em{background:var(--navy);color:#fff}
+.lane[hidden]{display:none}
+#pit{flex:none;padding:52px 28px max(16px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(190px,.8fr);gap:18px;position:relative}
+#pit[hidden]{display:none}
+.plug{border:0;color:#fff;border-radius:10px 10px 32px 32px;padding:14px 18px 16px;text-align:left;min-height:106px;touch-action:none;transition:transform .16s,box-shadow .16s;user-select:none;-webkit-user-select:none}
+.plug b{display:block;font-size:clamp(18px,1.6vw,23px);line-height:1.15}
+.plug span{display:block;font-size:15.5px;line-height:1.25;margin-top:4px}
+.plug:hover{transform:translateY(6px)}
+.plug.drag{transition:none}
+.plug[aria-pressed=true]{transform:translateY(12px) rotate(-2.5deg);box-shadow:inset 0 0 0 4px #fff,0 0 0 4px var(--navy)}
+#acts{display:flex;flex-direction:column;gap:8px;justify-content:center}
+#acts button{background:#fff;border:3px solid var(--navy);border-radius:28px;min-height:46px;padding:4px 14px;font-weight:700;font-size:16px;line-height:1.15}
+#acts button:hover{background:var(--navy);color:#fff}
+#acts button.next{background:var(--navy);color:#fff}
+#acts button.next:hover{background:var(--legs)}
+#pit :focus-visible,#acts :focus-visible{outline:4px solid #ff8a1f;outline-offset:3px;box-shadow:none}
+.sr{position:absolute;top:0;margin:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+dialog{border:0;padding:0;color:var(--navy);width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}
+dialog::backdrop{background:rgba(11,27,74,.72)}
+dialog>div{padding:26px 28px 28px}
+dialog h2{font-stretch:125%;font-weight:800;letter-spacing:-.02em;font-size:30px;line-height:1.05;margin:0 0 12px}
+dialog h3{font-size:19px;margin:20px 0 4px}
+dialog p{margin:6px 0;max-width:68ch}
+dl{margin:0;display:grid;grid-template-columns:10em 1fr;gap:10px 18px}
+dt{font-weight:800}dd{margin:0}dd.no{color:#4a5680}
+dialog form{margin-top:20px}
+dialog button{background:var(--navy);color:#fff;border:0;border-radius:24px;min-height:46px;padding:0 24px;font-weight:700}
+dialog :focus-visible{outline:4px solid #ff8a1f;outline-offset:3px;box-shadow:none}
+@media(max-width:760px){
+#board{padding:12px 14px;height:150px;align-items:flex-start;gap:10px}
+h1{font-size:27px}
+#info{padding:0 12px;font-size:14px}
+#track{grid-template-rows:none;grid-template-columns:1fr 1fr;padding-bottom:42px}
+.lane{padding:16px 10px 0 12px;justify-content:flex-start;gap:8px}
+.lane b{font-size:27px}.lane i{font-size:14.5px}.lane em{font-size:16px;padding:11px 12px;margin-top:4px}
+#pit{grid-template-columns:1fr 1fr;padding:26px 12px max(12px,env(safe-area-inset-bottom));gap:10px 12px}
+.plug{min-height:68px;padding:9px 14px 11px;border-radius:8px 8px 22px 22px}.plug[aria-pressed=true]{transform:translateY(2px) rotate(-1.5deg)}.plug b{font-size:17px}.plug span{font-size:13px;margin-top:2px}
+#acts{grid-column:1/-1;flex-direction:row}#acts button{flex:1;font-size:14px;padding:4px 6px}
+dl{grid-template-columns:1fr;gap:2px}dd{margin-bottom:12px}
+}
+@media(max-width:350px){#board{height:176px}h1{font-size:23px}#sub{font-size:14px}}
+@media(max-height:640px) and (min-width:761px){#board{height:92px;padding-block:8px}#pit{padding-top:34px;padding-bottom:10px}.plug{min-height:76px;padding-block:9px}.lane{gap:4px}.lane em{padding-block:8px;margin-top:2px}.lane b{font-size:40px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header><h1 id="title">This fly has no brain.</h1></header>
-<div id="wrap"><canvas id="c" role="img" aria-label="Simulated flies walking along a track"></canvas></div>
-<main class="solo" id="main">
-<section>
-  <div id="say" aria-live="polite"></div>
-  <div class="row" id="acts"></div>
-  <div id="bench" hidden>
-    <fieldset><legend>Wiring in the second fly</legend><div class="row" id="wiring"></div></fieldset>
-    <fieldset><legend>Parts people made. Tap one to change it.</legend><div id="parts"></div></fieldset>
-    <fieldset><legend>Your bet: which fly ends up further along the track?</legend><div class="row" id="bets"></div></fieldset>
-  </div>
-</section>
-<section id="card" hidden>
-  <h2>Who does what?</h2>
-  <p id="count"></p>
-  <ul id="credits"></ul>
-</section>
-</main>
-<footer><div>
-<section><h2>What is real here</h2>
-<p>The wiring: 2,721 neurons between the looming detectors and the steering, speed and escape neurons of one male fruit fly (MaleCNS v1.0, CC BY 4.0). The body is NeuroMechFly in the MuJoCo physics engine. Each run was simulated beforehand; nothing is calculated in your browser.</p></section>
-<section><h2>What is not</h2>
-<p>This is a model, not a fly. The rest of the brain is silent, the neurons are simple rate units, and people wrote the leg program, the go signal and the rule that an escape signal means "slow down".</p>
-<p>We chose the race and the brake switch after seeing that the wired fly was slower. The slowing was not a planned test. Eight starts are shown, with the ball from the left in half of them.</p></section>
-</div></footer>
+<canvas id="c" aria-hidden="true"></canvas>
+<div id="app">
+<header id="board"><div><h1 id="head">This fly has no brain.</h1><p id="sub"></p></div><button id="info">What is real?</button></header>
+<div id="track">
+<button class="lane" id="lane0"><b></b><i></i><em>Back this fly</em></button>
+<button class="lane" id="lane1"><b></b><i></i><em>Back this fly</em></button>
+</div>
+<div id="pit" hidden></div>
+</div>
+<p class="sr" id="live" aria-live="polite"></p>
+<dialog id="report" aria-labelledby="rt"><div><h2 id="rt">Match report: who does what?</h2><dl id="credits"></dl><form method="dialog"><button>Back to the track</button></form></div></dialog>
+<dialog id="about" aria-labelledby="at"><div><h2 id="at">What is real, and what is not</h2>
+<h3>Real</h3><p>The wiring: 2,721 neurons between the looming detectors and the steering, speed and escape neurons of one male fruit fly (MaleCNS v1.0, CC BY 4.0). The body is NeuroMechFly in the MuJoCo physics engine. Each run was simulated beforehand; nothing is calculated in your browser.</p>
+<h3>Not real</h3><p>This is a model, not a fly. The rest of the brain is silent and the neurons are simple rate units. The brainless fly gets only the constant go signal. People wrote all four cabled parts: the leg program, the go signal, the brake wire and the volume limiter.</p>
+<h3>How to read a race</h3><p>A race lasts 0.8 seconds of fly time, shown 5× slow. Distance is measured straight ahead from the start line. A gap under 1 mm counts as a dead heat. If the ball reaches a fly, its run ends there. The head is drawn on; this body model has no separate head.</p>
+<h3>What we chose after seeing results</h3><p>We picked this race and the brake cable after noticing that the wired fly was slower. The slowing was not a planned test. There are eight starts, with the ball from the left in half of them.</p>
+<form method="dialog"><button>Back to the track</button></form></div></dialog>
 <script>
 const D=/*DATA*/null;
-const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const INK='#1c1a22',CHALK='#fff6e6',LIME='#d8f04a';
-const NAME={no_brain:'No brain',real:'Real wiring',rewired:'Scrambled wiring',sign_shuffled:'Shuffled signs'};
-const LEGS=[0,1,2,3,4,5];
-let raw,S={seed:D.seeds[0],w:'real',go:1,brake:1,up:0,legs:1},runs=0,right=0,found={},lanes=[],T=0,playing=0,loop=0,last=0,onEnd=null,swarm=0,caption='';
+const $=i=>document.getElementById(i),mq=matchMedia('(prefers-reduced-motion:reduce)');
+const NAVY='#0b1b4a',N=D.seeds.length;
+const WHO={
+ no_brain:{name:'No brain',sub:'Empty head. It cannot see the ball coming.'},
+ real:{name:'Real wiring',low:'real wiring',sub:'2,721 neurons, wired as in a real fly. They react to the ball.'},
+ rewired:{name:'Scrambled',low:'scrambled wiring',sub:'The same neurons, connected at random.'},
+ sign_shuffled:{name:'Mixed signals',low:'mixed signals',sub:'The real connections, but which ones excite and which ones calm is shuffled.'}};
+const ORDER=['real','rewired','sign_shuffled'];
+const CABLE={
+ legs:{name:'Leg program',sub:'Makes the legs step. Both flies.',col:'#5a2aa8'},
+ go:{name:'Go signal',sub:'A constant push to walk. Both flies.',col:'#0b1b4a'},
+ brake:{name:'Brake wire',sub:'Turns an escape signal into slowing.',col:'#c8230f'},
+ quiet:{name:'Volume limiter',sub:'Keeps its steering signal quiet.',col:'#0a5f58'}};
+const KEYS=Object.keys(CABLE);
+let raw,W=0,H=0,tall=false;
+let G={w:'real',seed:D.seeds[0],out:null,back:null,phase:'bet',tried:{},met:{},races:0,luck:false,res:{}};
+let lanes=[],T=0,run=null,zoom=1,out={},loose={};
 
-/* ---- clips ---- */
+/* ---- recorded clips ---- */
 const cache={};
 function clip(key){
   if(cache[key])return cache[key];
   const m=D.clips[key],n=m.n,C=D.cols,a=new Float32Array(n*C),v=new Int16Array(raw,m.at,n*C);
   for(let c=0;c<C;c++){let s=0;for(let i=0;i<n;i++){s+=v[c*n+i];a[i*C+c]=s*D.mm}}
-  // Every fly starts at the origin and faces along the track.
+  // Every fly starts at the origin and faces along the track (abdomen to thorax).
   const hx=a[0]-a[3],hy=a[1]-a[4],r=Math.hypot(hx,hy),cx=hx/r,sx=hy/r,x0=a[0],y0=a[1];
   for(let i=0;i<n;i++)for(let j=0;j<C;j+=3){const k=i*C+j,x=a[k]-x0,y=a[k+1]-y0;a[k]=x*cx+y*sx;a[k+1]=-x*sx+y*cx}
   return cache[key]={...m,a,C};
 }
-function keyFor(w,seed,s=S){
-  if(!s.legs)return seed+'-no_brain-010';
-  return w=='no_brain'?`${seed}-no_brain-${s.go}10`:`${seed}-${w}-${s.go}${s.brake}${s.up}`;
+function key(w,seed,o){
+  if(o=='legs')return seed+'-no_brain-010'; // no stepping command: the standing recording
+  const go=o=='go'?0:1;
+  return w=='no_brain'?`${seed}-no_brain-${go}10`:`${seed}-${w}-${go}${o=='brake'?0:1}${o=='quiet'?1:0}`;
 }
-function pose(c,t){
-  const f=Math.min(t/D.frame_ms,c.n-1),i=Math.floor(f),j=Math.min(i+1,c.n-1),u=f-i,o=new Float32Array(c.C);
-  for(let k=0;k<c.C;k++)o[k]=c.a[i*c.C+k]*(1-u)+c.a[j*c.C+k]*u;
-  return o;
-}
-const ahead=c=>c.a[(c.n-1)*c.C];
+const dist=(w,seed,o)=>{const c=clip(key(w,seed,o));return c.a[(c.n-1)*c.C]};
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length,avg=(w,o)=>mean(D.seeds.map(s=>dist(w,s,o)));
+const verdict=(a,b)=>Math.abs(a-b)<1?'tie':a>b?'none':'wired';
+/* degrees turned away from the ball, compared with the brainless fly on the same start */
+const away=(w,s,o)=>(D.clips[key(w,s,o)].turn-D.clips[key('no_brain',s,o)].turn)*(D.sides[s]=='left'?-1:1);
+const mm=x=>(x<-.05?'−':'')+Math.abs(x).toFixed(1)+' mm';
 
 /* ---- drawing ---- */
-const cv=$('c'),g=cv.getContext('2d');let W=0,H=0,tall=false;
-function size(){const r=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;tall=W<640;H=tall?Math.min(innerHeight*.62,W*1.35):Math.min(innerHeight*.58,W*.46);cv.style.height=H+'px';cv.width=W*r;cv.height=H*r;g.setTransform(r,0,0,r,0,0);draw()}
-function fly(p,brain,alpha,s){
-  const P=i=>[p[3*i],p[3*i+1],p[3*i+2]];
-  g.globalAlpha=alpha;g.lineCap=g.lineJoin='round';g.strokeStyle=INK;
-  for(const l of LEGS){const q=[0,1,2,3,4].map(k=>P(2+l*5+k));
-    for(let k=1;k<5;k++){g.lineWidth=[0,.17,.14,.1,.07][k];g.beginPath();g.moveTo(q[k-1][0],q[k-1][1]);g.lineTo(q[k][0],q[k][1]);g.stroke()}
-    if(q[4][2]<.12){g.fillStyle=CHALK;g.beginPath();g.arc(q[4][0],q[4][1],.08,0,7);g.fill()}}
-  const t=P(0),ab=P(1),an=Math.atan2(t[1]-ab[1],t[0]-ab[0]),bn=an;
-  const oval=(x,y,a,b,r,f)=>{g.beginPath();g.ellipse(x,y,a,b,r,0,7);if(f){g.fillStyle=f;g.fill()}};
-  oval((t[0]+ab[0])/2-.1*Math.cos(bn),(t[1]+ab[1])/2-.1*Math.sin(bn),.85,.43,bn,'#4a3a33');
-  oval(t[0]+.1*Math.cos(an),t[1]+.1*Math.sin(an),.52,.44,an,INK);
-  for(const d of[-1,1]){const r=bn+d*.2;oval(t[0]-1.05*Math.cos(r),t[1]-1.05*Math.sin(r),1.1,.3,r,'rgba(255,246,230,.38)')}
-  const x=t[0]+.68*Math.cos(an),y=t[1]+.68*Math.sin(an);
-  for(const d of[-1,1])oval(x-d*.34*Math.sin(an),y+d*.34*Math.cos(an),.22,.17,an,'#e8402a');
-  // The head is an empty ring without a brain, and lit with one.
-  oval(x,y,.27,.31,an,brain?LIME:'#b9472f');g.lineWidth=.08;g.strokeStyle=brain?INK:CHALK;g.stroke();
-  g.globalAlpha=1;
+const cv=$('c'),g=cv.getContext('2d');
+function size(){const r=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;tall=W<=760;cv.width=W*r;cv.height=H*r;g.setTransform(r,0,0,r,0,0);draw()}
+function pose(c,t){const f=Math.min(t/D.frame_ms,c.n-1),i=Math.floor(f),j=Math.min(i+1,c.n-1),u=f-i,o=new Float32Array(c.C);for(let k=0;k<c.C;k++)o[k]=c.a[i*c.C+k]*(1-u)+c.a[j*c.C+k]*u;return o}
+function fly(p,s,brain){
+  g.lineCap=g.lineJoin='round';
+  for(let l=0;l<6;l++)for(let k=1;k<5;k++){const a=3*(2+l*5+k);g.strokeStyle=NAVY;g.lineWidth=[0,.2,.16,.11,.07][k]*s;g.beginPath();g.moveTo(p[a-3]*s,-p[a-2]*s);g.lineTo(p[a]*s,-p[a+1]*s);g.stroke()}
+  g.save();g.translate(p[0]*s,-p[1]*s);g.rotate(-Math.atan2(p[1]-p[4],p[0]-p[3]));g.scale(s,s);
+  const oval=(x,y,a,b,f)=>{g.beginPath();g.ellipse(x,y,a,b,0,0,7);if(f){g.fillStyle=f;g.fill()}};
+  oval(-1.05,0,.92,.46,'#33406e');g.strokeStyle=NAVY;g.lineWidth=.08;
+  for(const x of[-.75,-1.05,-1.35]){g.beginPath();g.moveTo(x,-.36);g.quadraticCurveTo(x-.14,0,x,.36);g.stroke()}
+  oval(.05,0,.56,.46,NAVY);
+  for(const d of[-1,1]){g.save();g.rotate(d*.19);g.beginPath();g.moveTo(-.05,d*.12);g.bezierCurveTo(-.9,d*.62,-2.3,d*.6,-2.35,d*.12);g.bezierCurveTo(-2.2,-d*.1,-.9,-d*.05,-.05,d*.12);g.fillStyle='rgba(255,255,255,.42)';g.fill();g.lineWidth=.025;g.strokeStyle='rgba(11,27,74,.45)';g.stroke();g.restore()}
+  oval(.72,-.3,.23,.2,'#ff4d3a');oval(.72,.3,.23,.2,'#ff4d3a');
+  // The head is an empty ring without a brain.
+  oval(.74,0,.27,.31,brain?'#fff':0);g.lineWidth=.08;g.strokeStyle=brain?NAVY:'#fff';g.stroke();
+  if(brain){g.lineWidth=.045;g.beginPath();g.moveTo(.62,-.14);g.lineTo(.8,-.05);g.lineTo(.66,.06);g.lineTo(.84,.14);g.stroke()}
+  g.restore();
 }
 function draw(){
-  if(!raw||!W)return;
-  g.fillStyle='#b9472f';g.fillRect(0,0,W,H);
-  const L=lanes.length;if(!L)return;
-  // Long axis = along the track. On phones the track runs up the screen.
-  const bar=tall?44:26,long=tall?H-bar-34:W,cross=(tall?W:H-bar)/L;
-  let lo=-2.5,hi=13,side=2.6;
-  for(const l of lanes)for(const c of l.clips)for(let i=0;i<c.n;i+=5){const x=c.a[i*c.C],y=c.a[i*c.C+1];lo=Math.min(lo,x-2.5);hi=Math.max(hi,x+2.5);side=Math.max(side,Math.abs(y)+2)}
-  const s=Math.min(long/(hi-lo),cross/(2*side));if(!tall)lo-=(long/s-(hi-lo))/2;
+  if(!raw||!lanes.length||!W)return;
+  const tr=$('track').getBoundingClientRect(),bar=tall?42:30,top=tr.top,hh=tr.height-bar,L=tall?W/2:W,X=tall?hh:hh/2;
+  let hi=12.6,side=2.35;
+  for(const l of lanes)for(const c of [...l.clips,...(l.ghost?[l.ghost]:[])])for(let i=0;i<c.n;i+=4){hi=Math.max(hi,c.a[i*c.C]+1.6);side=Math.max(side,Math.abs(c.a[i*c.C+1])+1.75)}
+  const lo=-2.6,long=tall?X-(tall?46:0):W,cross=tall?L:X,s0=Math.min(long/(hi-lo),cross/(2*side)),s=s0*(tall?1:1+.45*zoom);
+  const x0=tall?2.6*s:Math.max(2.6*s,(W-(hi-lo)*s0)/2*(1-zoom)+2.6*s);
+  g.clearRect(0,0,W,H);let anchor=null,again=()=>{};
   lanes.forEach((l,i)=>{
-    g.save();g.beginPath();tall?g.rect(i*cross,0,cross,H):g.rect(0,i*cross,W,cross);g.clip();
-    g.save();
-    if(tall){g.translate((i+.5)*cross,H-bar+lo*s);g.rotate(-Math.PI/2)}else g.translate(-lo*s,(i+.5)*cross);
-    g.scale(s,-s);
-    const far=long/s+lo;
-    for(let x=0;x<far;x+=5){g.strokeStyle=CHALK;g.globalAlpha=x?.35:1;g.lineWidth=x?.05:.16;g.beginPath();g.moveTo(x,-99);g.lineTo(x,99);g.stroke()}
-    g.globalAlpha=1;
+    const rx=tall?i*L:0,ry=tall?top:top+i*X,rw=L,rh=X;
+    g.save();g.beginPath();g.rect(rx,ry,rw,rh);g.clip();g.fillStyle=i?'#3f86f5':'#5c9dff';g.fillRect(rx,ry,rw,rh);
+    const place=()=>{if(tall){g.translate(rx+rw/2,ry+rh-x0);g.rotate(-Math.PI/2)}else g.translate(x0,ry+rh/2)};
+    g.save();place();
+    const far=(tall?rh:rw)-x0;
+    for(let m=0;m*s<far;m+=5){g.fillStyle=m?'rgba(255,255,255,.55)':'#fff';g.fillRect(m*s-(m?1:4),-3000,m?2:8,6000)}
     const many=l.clips.length>1;
-    for(const c of l.clips){
-      g.strokeStyle=CHALK;g.lineWidth=.07;g.globalAlpha=many?.6:.9;g.beginPath();
-      const m=Math.min(T/D.frame_ms,c.n-1);for(let f=0;f<=m;f++)g.lineTo(c.a[f*c.C],c.a[f*c.C+1]);g.stroke();g.globalAlpha=1;
-    }
+    if(l.ghost){g.globalAlpha=.3;fly(pose(l.ghost,T),s,i);g.globalAlpha=1}
+    for(const c of l.clips){g.strokeStyle='#fff';g.lineWidth=many?2:3.5;g.lineJoin='round';g.globalAlpha=many?.65:1;g.beginPath();const m=Math.min(T/D.frame_ms,c.n-1);for(let f=0;f<=m;f++)g.lineTo(c.a[f*c.C]*s,-c.a[f*c.C+1]*s);g.stroke();g.globalAlpha=1}
     for(const c of l.clips){const p=pose(c,T);
-      if(!many&&l.ball){g.fillStyle='#2b1a4d';g.beginPath();g.arc(p[c.C-2],p[c.C-1],1,0,7);g.globalAlpha=.85;g.fill();g.globalAlpha=1}
-      fly(p,l.brain,many?.55:1,s)}
+      if(!many&&G.phase!='bet'){const bx=p[c.C-2]*s,by=-p[c.C-1]*s,r=s;g.fillStyle=NAVY;g.beginPath();g.arc(bx,by,r,0,7);g.fill();g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.arc(bx+.3*r,by-.3*r,.24*r,0,7);g.fill()}
+      g.globalAlpha=many?.6:1;fly(p,s,i);g.globalAlpha=1;
+      if(i&&!many)again=()=>{g.save();g.beginPath();g.rect(rx,ry,rw,rh);g.clip();place();fly(p,s,i);g.restore()};
+      if(i&&!many)anchor=tall?[rx+rw/2-p[1]*s,ry+rh-x0-p[0]*s]:[x0+p[0]*s,ry+rh/2-p[1]*s]}
     g.restore();
-    g.fillStyle=INK;g.font=`800 ${tall?15:18}px "Avenir Next Condensed","Arial Narrow",sans-serif`;g.textBaseline='top';
-    const x=tall?i*cross+8:12,y=tall?8:i*cross+10,w=g.measureText(l.name).width;
-    g.fillStyle=l.brain?LIME:CHALK;g.fillRect(x,y,w+14,tall?23:27);g.fillStyle=INK;g.fillText(l.name,x+7,y+4);
-    for(let x5=5;x5<far;x5+=5){const px=(x5-lo)*s;g.fillStyle=CHALK;g.font='600 12px Arial';tall?(i==0&&g.fillText(x5+' mm',4,H-bar-px-15)):(i==L-1&&g.fillText(x5+' mm',px+4,H-bar-16))}
+    g.font='600 14px Archivo,Arial';g.fillStyle=NAVY;
+    for(let m=5;m*s<far-40;m+=5)tall?i==0&&g.fillText(m+' mm',6,ry+rh-x0-m*s-7):i==1&&g.fillText(m+' mm',x0+m*s+7,ry+rh-9);
+    if(G.phase!='bet'){
+      const nm=WHO[l.w].name+(many?` ×${N}`:''),d=mean(l.clips.map(c=>pose(c,T)[0])),y=tall?ry+10:ry+12;
+      g.textBaseline='top';g.font=`800 ${tall?17:24}px Archivo,Arial`;g.fillText(nm,rx+(tall?10:18),y);
+      if(l.w==(G.back=='none'?'no_brain':G.back=='wired'?G.w:0)&&!G.luck){g.font=`700 ${tall?13:16}px Archivo,Arial`;g.fillText('Your pick',rx+(tall?10:18),y+(tall?42:30))}
+      g.font=`800 ${tall?17:34}px Archivo,Arial`;g.textAlign=tall?'left':'right';
+      g.fillText((many?'mean ':'')+mm(d),tall?rx+10:rx+rw-20,tall?y+20:ry+10);g.textAlign='left';g.textBaseline='alphabetic';
+    }
     g.restore();
-    if(i){g.strokeStyle=CHALK;g.lineWidth=3;g.beginPath();tall?(g.moveTo(i*cross,0),g.lineTo(i*cross,H)):(g.moveTo(0,i*cross),g.lineTo(W,i*cross));g.stroke()}
   });
+  g.fillStyle='#fff';tall?g.fillRect(W/2-3,top,6,hh):g.fillRect(0,top+X-3,W,6);
+  const yb=top+hh;
+  if(!$('pit').hidden){g.fillStyle='#fff';g.fillRect(0,yb+bar,W,H);if(anchor){cables(anchor);again()}}
   // Drawn into the picture on purpose, so a screen recording keeps it.
-  g.fillStyle=INK;g.fillRect(0,H-bar,W,bar);g.fillStyle=CHALK;g.font=`700 ${tall?13:14}px Arial`;g.textBaseline='middle';g.textAlign='center';
-  const cut=caption.indexOf('. ')+1;
-  if(tall){g.fillText(caption.slice(0,cut),W/2,H-31,W-12);g.fillText(caption.slice(cut+1),W/2,H-13,W-12)}else g.fillText(caption,W/2,H-12.5,W-12);g.textAlign='left';
+  g.fillStyle=NAVY;g.fillRect(0,yb,W,bar);g.fillStyle='#fff';g.font=`600 ${tall?13:15}px Archivo,Arial`;g.textAlign='center';g.textBaseline='middle';
+  const one=G.out=='legs'?'Leg program unplugged.':'A hand-written leg program does the stepping.',f=G.out=='quiet'&&!G.luck?D.clips[key(G.w,G.seed,'quiet')].factor:0;
+  const two=(G.out=='quiet'?f?`Steering turned up ${f.toFixed(f<10?1:0)}× by us. `:'Steering turned up by us. ':'')+'Simulation, 5× slow.';
+  if(tall){g.fillText(one,W/2,yb+13,W-10);g.fillText(two,W/2,yb+30,W-10)}else g.fillText(one+' '+two,W/2,yb+bar/2+1,W-20);
+  g.textAlign='left';g.textBaseline='alphabetic';
 }
+function cables([ax,ay]){
+  const w=tall?7:11;g.lineCap='round';
+  KEYS.forEach((k,i)=>{
+    const b=$('plug-'+k).getBoundingClientRect(),px=b.left+b.width/2,py=b.top+3,sx=ax+(i-1.5)*(tall?7:15),o=out[k]||0;
+    g.strokeStyle=CABLE[k].col;g.lineWidth=w;g.beginPath();
+    if(!o){g.moveTo(sx,ay);g.bezierCurveTo(sx,ay+(py-ay)*.55,px,py-(tall?46:90),px,py);g.stroke()}
+    else{ // torn off: a short stub on the fly, the rest hangs from the plug
+      const q=tall?26:46;g.moveTo(sx,ay);g.bezierCurveTo(sx+6,ay+q*.7,sx+q*.8*o,ay+q,sx+q*o,ay+q*.45);g.stroke();
+      const up=(tall?16:34);g.beginPath();g.moveTo(px,py);g.bezierCurveTo(px,py-up,px+up*.9,py-up*1.1*(1.2-o*.2),px+up*1.5,py-up*.35);g.stroke()}
+    g.fillStyle=NAVY;g.fillRect(px-(tall?11:18),py-(tall?8:13),tall?22:36,tall?11:17);
+  });
+}
+/* ---- clock ---- */
+let last=0;
 function tick(now){
-  if(playing){T+=Math.min(now-last,60)*.2;const end=Math.max(...lanes.flatMap(l=>l.clips.map(c=>(c.n-1)*D.frame_ms)));
-    if(T>=end+(loop?120:0)){if(loop)T=0;else{T=end;playing=0;const f=onEnd;onEnd=null;f&&f()}}
-    draw()}
-  last=now;requestAnimationFrame(tick);
+  const dt=Math.min(now-last,60);last=now;let dirty=false;
+  for(const k of KEYS){const want=G.out==k?1:0,c=out[k]||0;if(c!=want){out[k]=mq.matches?want:want?Math.min(1,c+dt/220):0;dirty=true}}
+  if(run){dirty=true;
+    if(run.wait>0){run.wait-=dt;zoom=Math.max(0,zoom-dt/500)}
+    else{zoom=0;T=Math.min(run.end,T+dt*.2);if(run.call)run.call();if(T>=run.end){const f=run.done;run=null;f()}}}
+  if(dirty||document.querySelector('.plug.drag'))draw();
+  requestAnimationFrame(tick);
 }
-function show(set,after,looping){
-  if(!looping&&$('wrap').getBoundingClientRect().top<0)$('wrap').scrollIntoView({behavior:still?'auto':'smooth'});
-  lanes=set;loop=looping?1:0;onEnd=after;T=0;playing=1;
-  caption=captionFor(set.length>1);
-  if(still){T=1e4;draw();if(looping)playing=0}else draw();
+function start(done,wait,call){
+  scrollTo({top:0,behavior:mq.matches?'auto':'smooth'}); // on small screens the cables can sit below the race
+  T=0;run={wait,end:Math.max(...lanes.flatMap(l=>l.clips.map(c=>(c.n-1)*D.frame_ms))),done,call};
+  if(mq.matches){T=run.end;zoom=0;run=null;done()}
 }
-function captionFor(two=true){
-  const f=S.up&&S.legs&&two?D.clips[keyFor(S.w,S.seed)].factor:0;
-  return (S.legs?'A hand-written leg program does the stepping':'Leg program unplugged')+(f>1.05?`. Steering turned up ${f.toFixed(f<10?1:0)}× by us`:'')+'. Simulation, 5× slow';
-}
-const pair=()=>[{name:NAME.no_brain,brain:0,ball:1,clips:[clip(keyFor('no_brain',S.seed))]},{name:NAME[S.w],brain:1,ball:1,clips:[clip(keyFor(S.w,S.seed))]}];
-const crowd=()=>[['no_brain',0],[S.w,1]].map(([w,b])=>({name:`${NAME[w]} ×${D.seeds.length}`,brain:b,clips:D.seeds.map(s=>clip(keyFor(w,s)))}));
-
-/* ---- words ---- */
-const mm=x=>(x<0?'−':'')+Math.abs(x).toFixed(1)+' mm';
-const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
-const avg=(w,s)=>mean(D.seeds.map(k=>D.clips[keyFor(w,k,s)].fwd));
-const base={go:1,brake:1,up:0,legs:1};
-const CREDIT={
- step:['Stepping',()=>'The leg program. Unplug it and neither fly moves a leg, whatever its brain does.'],
- go:['Walking on',()=>`Our constant go signal. Without it the brainless fly stands still, and the real wiring averages ${mm(avg('real',{...base,go:0}))} along the track.`],
- slow:['Slowing down',()=>`Shared. The wiring raises the escape signal; we wrote the rule that turns it into braking. With the brake wire: ${mm(avg('real',base))}. Without it: ${mm(avg('real',{...base,brake:0}))}. No brain: ${mm(avg('no_brain',base))}.`],
- drift:['Wandering off line',()=>{const t=D.seeds.map(k=>D.clips[keyFor('no_brain',k,base)].turn);return `The leg program's random start. With no brain at all, the fly turns between ${Math.min(...t).toFixed(0)}° and +${Math.max(...t).toFixed(0)}°.`}],
- steer:['Steering',()=>{const up={...base,up:1},turn=(w,k,s)=>D.clips[keyFor(w,k,s)].turn,d=s=>D.seeds.map(k=>(turn('real',k,s)-turn('no_brain',k,s))*(D.sides[k]=='left'?-1:1)),n=d(up).filter(x=>x>0).length;
-  return `Compared with no brain, the real wiring turns the fly ${Math.abs(mean(d(base))).toFixed(1)}° ${mean(d(base))>0?'away from':'toward'} the ball on average. Turned up ${D.clips[keyFor('real',D.seeds[0],up)].factor.toFixed(0)}× by us, it is ${Math.abs(mean(d(up))).toFixed(0)}°, away in ${n} of ${D.seeds.length} starts.`}],
- real:['Needing the real wiring',()=>`Scrambled brains slow the fly too, but less on average. Average distances: real ${mm(avg('real',base))}, scrambled ${mm(avg('rewired',base))}, shuffled signs ${mm(avg('sign_shuffled',base))}.`]};
-function credits(){
-  const n=Object.keys(found).length;$('count').textContent=n<6?`${n} of 6 worked out. Change one thing, then bet.`:'All six worked out. These are the controls any brain-in-a-body demo needs.';
-  $('credits').innerHTML=Object.entries(CREDIT).map(([k,[t,f]])=>found[k]?`<li><b>${t}</b><span>${f()}</span></li>`:`<li class="q"><b>${t}</b><span>Not tested yet</span></li>`).join('');
-}
-function acts(list){$('acts').replaceChildren(...list.map(([t,f,c])=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;if(c)b.className=c;return b}))}
-const say=h=>$('say').innerHTML=h;
-function judge(){const a=ahead(clip(keyFor('no_brain',S.seed))),b=ahead(clip(keyFor(S.w,S.seed)));return{a,b,win:Math.abs(a-b)<1?'tie':a>b?'none':'brain'}}
+function say(h,s,announce){$('head').textContent=h;$('sub').textContent=s;if(announce)$('live').textContent=h+' '+s}
 
 /* ---- flow ---- */
-function intro(){
-  show([{name:'No brain',brain:0,clips:[clip(keyFor('no_brain',S.seed))]}],null,1);
-  say('<p class="big">Watch it walk.</p><p>Its head is empty. So who is moving the legs?</p>');
-  acts([['Race it against a fly with a real brain\'s wiring',first,'go'],...(still?[['Play',()=>{T=0;playing=1}]]:[])]);
+function setLanes(){
+  lanes=[{w:'no_brain',clips:[clip(key('no_brain',G.seed,G.out))]},{w:G.w,clips:[clip(key(G.w,G.seed,G.out))],ghost:G.out?clip(key(G.w,G.seed,null)):null}];
 }
-function first(){
-  $('title').textContent='Brain against no brain.';
-  lanes=pair();T=0;playing=0;caption='A hand-written leg program does the stepping. Simulation, 5× slow';draw();
-  say('<p class="big">Which fly gets further?</p><p>Same body, same start. A dark ball rolls at each fly from the side. The second fly has wiring copied from a real fly\'s brain.</p>');
-  acts([['No brain',()=>race('none')],['Real wiring',()=>race('brain')],['A tie',()=>race('tie')]]);
+function bet(first){
+  G.phase='bet';G.out=G.back=null;G.luck=false;G.res={};run=null;T=0;zoom=1;$('pit').hidden=true;setLanes();
+  ['no_brain',G.w].forEach((w,i)=>{const b=$('lane'+i);b.hidden=false;b.children[0].textContent=WHO[w].name;b.children[1].textContent=WHO[w].sub;b.setAttribute('aria-label',`Back this fly: ${WHO[w].name}. ${WHO[w].sub}`)});
+  say(first?'This fly has no brain.':`New challenger: ${WHO[G.w].low}.`,first?'Race it against one with real brain wiring. Tap the fly you think gets further.':'New start, new race. Tap the fly you think gets further.',!first);
+  draw();if(!first)$('lane0').focus({preventScroll:true});
 }
-let changed=null;
-function race(bet){
-  acts([]);$('bench').hidden=true;say('<p class="big">Go!</p>');
-  show(pair(),()=>result(bet));
+function back(who){
+  G.back=who;G.phase='race';$('lane0').hidden=$('lane1').hidden=true;
+  say('On your marks.','A dark ball rolls at each fly from the side.');
+  start(finish,900,callRace());
 }
-function result(bet){
-  const j=judge(),ok=bet==j.win;runs++;right+=ok;
-  const c=clip(keyFor(S.w,S.seed)),n=clip(keyFor('no_brain',S.seed));
-  let h=j.win=='tie'?'A tie, within a millimetre.':j.win=='none'?'The brainless fly gets further.':`The fly with ${NAME[S.w].toLowerCase()} gets further.`;
-  if(!S.legs)h='Neither fly takes a step.';
-  let t=`No brain: ${mm(j.a)}. ${NAME[S.w]}: ${mm(j.b)}. `+(ok?'You called it.':'Not what you bet.');
-  if(j.b<-.5)t+=' It crept backwards: with no go signal, the brake rule is the strongest command left.';
-  const hits=[n.hit&&'the brainless fly',c.hit&&'the wired fly'].filter(Boolean);if(hits.length)t+=` The ball reached ${hits.join(' and ')}, which ends that run.`;
-  if(S.up&&S.legs)t+=` It turned ${Math.abs(c.turn).toFixed(0)}° ${c.turn>0?'left':'right'}; the brainless fly turned ${Math.abs(n.turn).toFixed(0)}° ${n.turn>0?'left':'right'}.`;
-  if(runs==1)t+='</p><p>Did the brain do that, or did we? Change one part below and find out.';
-  if(changed)found[changed]=1;
-  say(`<p class="big">${h}</p><p>${t}</p>`+(runs>1?`<p>Bets right: ${right} of ${runs}.</p>`:''));
-  bench();
+function callRace(){let t=-1;return()=>{const q=Math.floor(T/110);if(q==t)return;t=q;
+  const [a,b]=lanes.map(l=>pose(l.clips[0],T)[0]),d=Math.abs(a-b);
+  $('head').textContent=T<90?'They are off.':d<.35?'Neck and neck.':`${a>b?'No brain':WHO[G.w].name} leads by ${d.toFixed(1)} mm.`}}
+function finish(){
+  G.phase='done';const a=dist('no_brain',G.seed,G.out),b=dist(G.w,G.seed,G.out),v=verdict(a,b),was=dist(G.w,G.seed,null),low=WHO[G.w].low;
+  let h,s;
+  if(!G.out){
+    G.races++;G.met[G.w]=1;
+    h=v=='none'?'No brain wins.':v=='tie'?'Dead heat.':`${WHO[G.w].name} wins.`;
+    s=(v=='tie'?'Nobody called that. ':v==G.back?'You called it. ':'You backed the other one. ')+(v=='none'?'What held the wired fly back? Pull a cable off it and run it again.':'What is doing the work? Pull a cable and run it again.');
+  }else{
+    G.tried[G.out]=1;G.res[G.out]=b;
+    if(G.out=='legs'){h='Nobody takes a step.';s='People wrote the program that moves the legs. Without it, a brain makes no difference.'}
+    if(G.out=='go'){h=b<-.4?'It creeps backwards.':'Nobody gets anywhere.';s=b<-.4?'With our go signal gone, the brainless fly just stands. In the wired fly, our brake rule now pushes it into reverse.':'Our constant go signal was doing the walking, not the brain.'}
+    if(G.out=='brake'){h=v=='tie'?'Dead heat.':v=='none'?'No brain still wins.':`${WHO[G.w].name} wins.`;s=`The wired fly went from ${mm(was)} to ${mm(b)}. `+(v=='tie'?'The brain raised an escape signal. Our rule turned it into slowing down.':'The brake was only part of what held it back.')}
+    if(G.out=='quiet'){const d=away(G.w,G.seed,'quiet'),n=away(G.w,G.seed,null),f=D.clips[key(G.w,G.seed,'quiet')].factor;h=Math.abs(d-n)<8?'Barely a swerve.':d>0?'It swerves away from the ball.':'It swerves toward the ball.';s=`We turned its steering up ${f.toFixed(f<10?1:0)}×. It now ends ${Math.abs(d).toFixed(0)}° off the brainless fly's heading. At normal volume: ${Math.abs(n).toFixed(1)}°.`}
+  }
+  pit();say(h,s,true);draw();
+  if(document.activeElement==document.body)$('plug-legs').focus({preventScroll:true}); // the lane buttons are gone; keep the keyboard player's place
 }
-function set(k,v,why){S[k]=v;changed=why;lanes=pair();T=0;playing=0;loop=0;onEnd=null;caption=captionFor();draw();bench();say('<p class="big">Changed. Place your bet.</p>');acts([])}
-function bench(){
-  $('main').className='';$('bench').hidden=$('card').hidden=false;
-  const btn=(t,on,f)=>{const b=document.createElement('button');b.textContent=t;if(on!=null)b.setAttribute('aria-pressed',on);b.onclick=f;return b};
-  const keep=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.k:null;
-  $('wiring').replaceChildren(...['real','rewired','sign_shuffled'].map(w=>{const b=btn(NAME[w],S.w==w,()=>set('w',w,w=='real'?null:'real'));b.dataset.k=w;return b}));
-  const P=[['legs','Leg program','Turns two numbers into six stepping legs','step'],['go','Go signal','A constant push to walk','go'],['brake','Brake wire','Escape signal means slow down','slow'],['up','Steering volume','How loudly we play the brain\'s turn signal','steer']];
-  $('parts').replaceChildren(...P.map(([k,t,d,w])=>{const b=document.createElement('button');b.className='part';b.dataset.k=k;b.setAttribute('role','switch');b.setAttribute('aria-checked',!!S[k]);
-    b.innerHTML=`<span><b>${t}</b>${d}</span><span>${k=='up'?(S[k]?'Turned up':'Normal'):S[k]?'Plugged in':'Unplugged'}</span>`;b.onclick=()=>set(k,S[k]?0:1,(k=='up'?!S[k]:S[k])?w:null);return b}));
-  $('bets').replaceChildren(btn('No brain',null,()=>race('none')),btn(NAME[S.w],null,()=>race('brain')),btn('A tie',null,()=>race('tie')));
-  acts([['New start',()=>{const i=D.seeds.indexOf(S.seed);set('seed',D.seeds[(i+1)%D.seeds.length],'drift')}],[`Release all ${D.seeds.length} starts`,()=>{show(crowd(),()=>{found.drift=1;const a=avg('no_brain',S),b=avg(S.w,S);say(`<p class="big">Averages: no brain ${mm(a)}, ${NAME[S.w].toLowerCase()} ${mm(b)}.</p><p>The starts differ in the leg program\'s random first step and in the side the ball comes from${S.w=='real'?'':'. Each second fly also has its own scramble'}.</p>`);credits()})}],['Watch again',()=>show(lanes,null)]]);
-  if(keep){const e=document.querySelector(`[data-k="${keep}"]`);e&&e.focus()}
-  credits();
+function pull(k){
+  const again=G.out==k;G.out=again?null:k;out[k]=0;G.luck=false;G.phase='race';setLanes();pit();
+  say(again?`${CABLE[k].name} back in.`:`${CABLE[k].name} out.`,again?'Same start, all cables in.':'Same start. The faint fly shows the run with every cable in.');
+  start(again?finishPlain:finish,650,callRace());
 }
+function finishPlain(){G.phase='done';pit();say('All cables back in.',`No brain ${mm(dist('no_brain',G.seed,null))}, ${WHO[G.w].low} ${mm(dist(G.w,G.seed,null))}. Pull another one.`,true);draw()}
+function luck(){
+  G.luck=true;G.phase='race';lanes=['no_brain',G.w].map(w=>({w,clips:D.seeds.map(s=>clip(key(w,s,G.out)))}));
+  say(`All ${N} starts at once.`,G.out?`${CABLE[G.out].name} out.`:'Every cable in.');
+  start(()=>{G.phase='done';const v=D.seeds.map(s=>verdict(dist('no_brain',s,G.out),dist(G.w,s,G.out))),c=x=>v.filter(y=>y==x).length,n=c('none'),t=c('tie'),b=c('wired');
+    const h=n==N?`No brain wins all ${N}.`:t==N?`Dead heat, all ${N} times.`:`No brain ${n}, ${WHO[G.w].low} ${b}, dead heats ${t}.`;
+    pit();say(h,`Average: no brain ${mm(avg('no_brain',G.out))}, ${WHO[G.w].low} ${mm(avg(G.w,G.out))}. Starts differ in the leg program's first step and the ball's side${G.w=='real'?'':', and each wired fly has its own shuffle'}.`,true);draw()},500);
+}
+function next(){G.w=ORDER[(ORDER.indexOf(G.w)+1)%3];G.seed=D.seeds[(D.seeds.indexOf(G.seed)+1)%N];bet()}
+function pit(){
+  const p=$('pit');
+  if(!p.children.length){
+    for(const k of KEYS){const b=document.createElement('button');b.className='plug';b.id='plug-'+k;b.style.background=CABLE[k].col;b.innerHTML='<b></b><span></span>';p.append(b);grab(b,k)}
+    const a=document.createElement('div');a.id='acts';p.append(a);
+    for(const [id,f,c] of [['luck',luck],['rep',()=>{credits();$('report').showModal()}],['next',next,'next']]){const b=document.createElement('button');b.id=id;b.onclick=f;if(c)b.className=c;a.append(b)}
+  }
+  p.hidden=false;
+  for(const k of KEYS){const b=$('plug-'+k),o=G.out==k,r=G.res[k];b.setAttribute('aria-pressed',o);b.children[0].textContent=CABLE[k].name+(o?' is out':'');b.children[1].textContent=o?'Tap to plug it back in.':r!=null?`Without it: ${mm(r)}.`:CABLE[k].sub;b.setAttribute('aria-label',`${CABLE[k].name}. ${CABLE[k].sub} ${o?'Pulled out. Press to plug it back in.':'Press to pull it out and run again.'}`)}
+  $('luck').textContent=`Run all ${N} starts`;$('rep').textContent=`Match report, ${Object.keys(G.tried).length} of 4`;$('next').textContent='Next challenger';
+}
+/* A plug can be tapped, or dragged until the cable tears off. */
+function grab(b,k){
+  let y0=0,x0=0,on=false,tore=false;
+  b.addEventListener('pointerdown',e=>{if(e.button)return;on=true;tore=false;x0=e.clientX;y0=e.clientY;b.setPointerCapture(e.pointerId)});
+  b.addEventListener('pointermove',e=>{if(!on||tore||G.out==k)return;const dx=e.clientX-x0,dy=e.clientY-y0,d=Math.hypot(dx,dy);if(d<5)return;b.classList.add('drag');b.style.transform=`translate(${dx*.6}px,${dy*.6}px)`;draw();if(d>46){tore=true;end();pull(k)}});
+  const end=()=>{on=false;b.classList.remove('drag');b.style.transform=''};
+  b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);
+  b.addEventListener('click',e=>{if(e.detail>1)return;if(tore){tore=false;return}pull(k)});
+}
+function credits(){
+  const t=D.seeds.map(k=>D.clips[key('no_brain',k,null)].turn),q=D.seeds.map(s=>away('real',s,'quiet')),q0=mean(D.seeds.map(s=>away('real',s,null))),f=D.clips[key('real',D.seeds[0],'quiet')].factor;
+  const rows=[
+   ['Stepping',G.tried.legs,'The leg program. Without it neither fly moves a leg.','Pull the leg program'],
+   ['Walking on',G.tried.go,`Our constant go signal. Without it the brainless fly stands still and the real wiring averages ${mm(avg('real','go'))}.`,'Pull the go signal'],
+   ['Slowing down',G.tried.brake,`Shared. The wiring raises an escape signal; our brake rule turns it into slowing. Real wiring: ${mm(avg('real',null))} with the brake, ${mm(avg('real','brake'))} without. No brain: ${mm(avg('no_brain',null))}.`,'Pull the brake wire'],
+   ['Steering',G.tried.quiet,`Barely visible: ${Math.abs(q0).toFixed(1)}° ${q0>0?'away from':'toward'} the ball on average. Turned up ${f.toFixed(0)}× by us, ${Math.abs(mean(q)).toFixed(0)}°, away in ${q.filter(x=>x>0).length} of ${N} starts.`,'Pull the volume limiter'],
+   ['Wandering',G.races>0,`The leg program's random first step. With no brain at all, the fly drifts between ${Math.abs(Math.min(...t)).toFixed(0)}° right and ${Math.max(...t).toFixed(0)}° left.`,'Run a race'],
+   ['The real wiring',G.met.rewired||G.met.sign_shuffled,`Shuffled brains slow the fly too, but less on average: real ${mm(avg('real',null))}, scrambled ${mm(avg('rewired',null))}, mixed signals ${mm(avg('sign_shuffled',null))}.`,'Race the next challenger']];
+  $('credits').innerHTML=rows.map(([a,ok,b,c])=>`<dt>${a}</dt><dd class="${ok?'':'no'}">${ok?b:'Not tried yet. '+c+'.'}</dd>`).join('');
+}
+$('lane0').onclick=()=>back('none');$('lane1').onclick=()=>back('wired');$('info').onclick=()=>$('about').showModal();
 (async()=>{
-  const z=Uint8Array.from(atob(D.blob),c=>c.charCodeAt(0));
-  raw=await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-  addEventListener('resize',size);size();intro();size();requestAnimationFrame(tick);
+  try{
+    const z=Uint8Array.from(atob(D.blob),c=>c.charCodeAt(0));
+    raw=await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  }catch(e){say('This browser cannot open the recordings.','Try a current version of Chrome, Safari, Firefox or Edge.',true);return}
+  addEventListener('resize',size);addEventListener('scroll',draw,{passive:true});new ResizeObserver(size).observe($('track'));bet(true);size();document.fonts.ready.then(draw);requestAnimationFrame(tick);
 })();
 </script>
 </body>

@@ -15,6 +15,9 @@ The brainless fly wins.
 | Brake wire | hand-written (escape neuron -> slow down) | the escape signal is ignored |
 | Steering volume | hand-chosen scale | "turned up": this brain's turn signal is scaled to its own maximum |
 
+**Interface (owner's pick, 2026-12-23).** Live sport. The race fills the screen, and the four hand-made
+parts hang off the wired fly as cables that are pulled out one at a time.
+
 **What a second go teaches.** Every go changes the start (seed), the wiring or the part. The seeds
 show that the leg program alone drifts left or right; the wirings show which changes need the *real*
 wiring; the parts show which changes are ours. A ledger collects what each go showed.

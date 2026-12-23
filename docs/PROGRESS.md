@@ -2,6 +2,14 @@
 
 Running log so a later session can resume. Newest entry first. Scope: `PLAN.md`.
 
+## 2026-12-23: live-sport interface (branch feat/no-brain)
+
+- The owner picked direction A: back a fly, watch the race, pull a cable off the wired fly, run it
+  again. Same recordings and numbers as the first version; only the interface changed.
+- One cable is out at a time, and a faint fly shows the run with every cable in. "Next challenger"
+  changes both the start and the wiring. The match report fills in as cables are tried.
+- The display font is Archivo (SIL OFL 1.1), subset and embedded; licence in `play/fonts/OFL.txt`.
+
 ## 2026-12-23: "This fly has no brain", first playable version (branch feat/no-brain)
 
 - Design: `docs/no-brain-design.md`. Record and build: `scripts/no_brain.py record`, then `build`;
