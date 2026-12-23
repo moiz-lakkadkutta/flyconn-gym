@@ -20,7 +20,9 @@ from flyconn_gym.runner import DECODER
 FRAME_EVERY = 8  # control steps (ms) between recorded frames
 LEGS = ("lf", "lm", "lh", "rf", "rm", "rh")
 LEG_LINKS = ("coxa", "trochanterfemur", "tibia", "tarsus1", "tarsus5")
-BODY_LINKS = ("c_thorax", "c_head", "c_abdomen6")
+# No "c_head": the locomotion fly has no separate head body, and FlyGym's get_body_positions
+# then silently returns its last body instead (flygym 2.1.0).
+BODY_LINKS = ("c_thorax", "c_abdomen6")
 SEGMENTS = (*BODY_LINKS, *(f"{leg}_{link}" for leg in LEGS for link in LEG_LINKS))
 
 
@@ -73,6 +75,8 @@ def record(env: LoomingWalkEnv, policy: LevelAPolicy, seed: int) -> dict[str, An
     """One episode with the 3D positions of :data:`SEGMENTS` every :data:`FRAME_EVERY` steps."""
     fly = env.sim.world.fly_lookup[FLY]
     names = [s.name for s in fly.get_bodysegs_order()]
+    for s in SEGMENTS:  # raises KeyError if the physics model has no such body
+        env.sim.mj_model.body(f"{FLY}/{s}")
     idx = [names.index(s) for s in SEGMENTS]
 
     def pose() -> np.ndarray:

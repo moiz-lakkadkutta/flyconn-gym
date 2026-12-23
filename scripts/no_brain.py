@@ -13,6 +13,7 @@ import gzip
 import json
 import os
 import time
+from collections import Counter
 from multiprocessing import get_context
 from pathlib import Path
 from typing import Any
@@ -107,9 +108,9 @@ def check_against_v3(eps: list[dict[str, Any]]) -> float:
 
 def build() -> None:
     eps = load_all()
-    n_rigs = pd.Series([e["seed"] for e in eps]).value_counts()
-    full = set(n_rigs[n_rigs == RIGS_PER_SEED].index)
-    if skipped := sorted(set(n_rigs.index) - full):
+    n_rigs = Counter(e["seed"] for e in eps)
+    full = {s for s, n in n_rigs.items() if n == RIGS_PER_SEED}
+    if skipped := sorted(set(n_rigs) - full):
         print(f"WARNING: seeds {skipped} are incomplete and left out")
     eps = [e for e in eps if e["seed"] in full]
     check_against_v3(eps)

@@ -27,6 +27,9 @@ intervals, the share of null draws that match the real wiring, and provenance.
 condition B, 0.8 s, seeds 10-17, loom from the left on even seeds and from the right on odd ones.
 Default recordings must reproduce the saved spread-v3 B headings, or the script stops.
 
+**Drawing.** Leg and body positions come from the physics. The head is drawn at a fixed place in front of
+the thorax, because this body model has no separate head.
+
 **What could mislead, and what we do.**
 - *Natural-looking legs look like brain work.* "The leg program does the stepping" is drawn into the
   animation itself, so a screen recording keeps it.
