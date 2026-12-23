@@ -18,6 +18,9 @@ The brainless fly wins.
 **Interface (owner's pick, 2026-12-23).** Live sport. The race fills the screen, and the four hand-made
 parts hang off the wired fly as cables that are pulled out one at a time.
 
+**Two depths (2026-12-23).** The simple version shows one cable and one question at a time, with no numbers
+or part names. "I know this field" shows all four cables, distances, methods and a choice of rival.
+
 **What a second go teaches.** Every go changes the start (seed), the wiring or the part. The seeds
 show that the leg program alone drifts left or right; the wirings show which changes need the *real*
 wiring; the parts show which changes are ours. A ledger collects what each go showed.

@@ -2,6 +2,15 @@
 
 Running log so a later session can resume. Newest entry first. Scope: `PLAN.md`.
 
+## 2026-12-23: one question at a time (branch feat/no-brain)
+
+- Two simulated outsiders followed the race but got lost once all the cables appeared. The simple version
+  now has one next step each time: pull the red cable, guess whether it was luck (8 races), guess what a
+  shuffled brain does, then the ending. Other cables, distances and the report are behind "I know this field".
+- The page now says that slowing was the builders' choice. Checked against published abstracts: flies take
+  off from looming objects (von Reyn et al. 2014, doi:10.1038/nn.3741) and flee or freeze in a closed arena
+  (Zacarias et al. 2018, doi:10.1038/s41467-018-05875-1).
+
 ## 2026-12-23: playtest fixes (branch feat/no-brain)
 
 Three simulated players (reports in `docs/playtests/`). Each finding was rechecked against the saved runs.
