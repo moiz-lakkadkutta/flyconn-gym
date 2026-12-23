@@ -24,14 +24,18 @@ Per the pre-stated rule:
 - **malecns: coverage alone does not flip it.** At BANC-level coverage reached by removing
   edges at random, malecns still turns away (16 of 20 seeds away, median +34.7°). So the v3
   flip to toward came from keeping *only strong edges*, not from lower coverage as such.
+- **Unreported at first (added 2026-12-23):** in malecns seed 18 the thinned real brain has no
+  signal at the turn readouts, so its effect is counted as exactly 0°. Without that seed the
+  malecns mean is about +25.5° instead of +24.3°.
 - **flywire: inconclusive.** The mean is still away (14 of 20 seeds, median +15.8°), but the
   spread across sub-samples is large (−55.5° to +37.5°), so the interval covers 0. Random
   thinning neither keeps nor reverses flywire's sign reliably.
 - **Consequence for v3's coverage reading.** v3 said "coverage can explain BANC's sign". That
   holds only for the threshold way of matching. With a second matching method it holds for
   neither dataset clearly: malecns contradicts it, and flywire is undecided. A better summary
-  is: **BANC's toward-turning resembles a strong-edge-only subgraph, not a randomly
-  sparser one.** Whether BANC is in fact missing its weak edges is a question about the BANC
+  is that BANC's sign matches the strong-edge-only cuts and not malecns's random thinning. That is
+  a resemblance, not an explanation: v4c later raised BANC's own coverage and its sign stayed.
+  (Softened 2026-12-23.) Whether BANC is in fact missing its weak edges is a question about the BANC
   reconstruction, which this repo cannot answer.
 
 Prediction check (recorded beforehand): "away in both, smaller than v3 A, larger SD across

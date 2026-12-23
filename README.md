@@ -88,8 +88,7 @@ input, and the rest of the brain is silent.
   toward the loom as BANC does. All of this is Level A.
 - spread-v4a (`docs/results/spread-v4a-reading.md`): matching coverage by removing edges
   at random instead of raising the threshold. MaleCNS still turns away (+24°), and FlyWire is
-  inconclusive. So BANC's toward-turning looks like a strong-edge-only subgraph, not just a
-  sparser one.
+  inconclusive. BANC's sign matches the strong-edge-only cuts, but that does not explain it (see v4c).
 - spread-v4b (`docs/results/spread-v4b-reading.md`): the sign of the raw DN asymmetry, open
   loop, with no scale at all. Only MaleCNS points away on every stimulus; FlyWire and BANC
   carry a fixed rightward bias. No wiring beats rewired or sign_shuffled nulls on this
@@ -97,7 +96,8 @@ input, and the rest of the brain is silent.
 - spread-v4c (`docs/results/spread-v4c-reading.md`): a wider 4-hop subgraph, which raises
   BANC's readout coverage from 0.33 to 0.73. Nothing flips: MaleCNS and FlyWire still turn
   away and BANC toward, at nearly the same size. Under a shared scale, 3 of the 5 v2 claims
-  now survive, at a few degrees.
+  now survive, at a few degrees, mainly because the shared scale is smaller at 4 hops. One of
+  them (malecns real > rewired) does not hold under a paired t interval.
 
 ## What v0 is made of (and its caveats)
 

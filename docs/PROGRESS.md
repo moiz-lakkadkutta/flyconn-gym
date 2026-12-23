@@ -2,6 +2,14 @@
 
 Running log so a later session can resume. Newest entry first. Scope: `PLAN.md`.
 
+## 2026-12-23: wording corrections in the result notes (branch feat/no-brain)
+
+- A review found overstated wording; each point was re-checked on the saved episodes. No table,
+  registered rule or verdict changed. Corrected: why shared-scale steering grew at k = 4 (smaller
+  scale, not a stronger brain), the "10–400×" null scales (not true of sign_shuffled), the
+  strong-edge reading of BANC, and one unreported dead seed in v4a. Added to `docs/metrics.md`:
+  "Limits of the claim rule".
+
 ## 2026-12-22: spread-v4c, a wider k = 4 subgraph (branch spread-v4c, on spread-v4b)
 
 - Owner follow-up (c), option B, registered before any code. k = 4, min_weight = 5, the v3

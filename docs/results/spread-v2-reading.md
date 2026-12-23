@@ -23,6 +23,10 @@ near zero with SD 8–24°.
 Against the registered prediction: malecns and flywire real turn-away > 0 ✓. BANC
 "little signal" ✗: BANC turns *toward* the loom, strongly.
 
+**Weaker than it looks (added 2026-12-23):** flywire real > sign_shuffled holds under the
+registered percentile bootstrap but not under a paired t interval at the same Bonferroni level
+(−9.3 to +43.8). See `../metrics.md`, "Limits of the claim rule".
+
 ## What drives it (exploratory, not registered)
 
 - **The scale fix, not the replay, made the difference.** The v1-style E (against no_brain)

@@ -364,3 +364,18 @@ Bonferroni level is 1 − 0.05/18 = 99.722 %. Brain effects are reported at the 
 **Budget.** 6 runs; episodes are dominated by physics, with the brain step on 1.2 M edges
 adding about 1 s per episode. Estimate 1–2 h per run, at most 4 single-threaded processes in
 parallel, each < 4 GB RSS. That is inside the 16 GB budget.
+
+## Limits of the claim rule (added 2026-12-23, after all runs above)
+
+This section changes no registered rule and no registered verdict. It says how to read them.
+
+- **The intervals are too narrow.** The percentile bootstrap of a mean undercovers at n = 10–20.
+  In a simulation with normal data, the chance of at least one false claim in a whole design was
+  about 11–21 % instead of the intended 5 %. A paired t interval at the same Bonferroni level
+  reverses two verdicts: spread-v2 flywire real > sign_shuffled, and spread-v4c B malecns
+  real > rewired.
+- **The rule compares means.** "real > null" means the real wiring beats the *average* null draw.
+  It does not mean that it beats every draw. In spread-v4c B, 5 of 20 malecns rewired draws turn
+  away at least as much as the real brain's mean.
+- New designs should report a paired t (or similar) interval and the share of null draws that
+  match the real wiring.
