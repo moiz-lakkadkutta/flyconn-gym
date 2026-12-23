@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>This fly has no brain</title>
+<style>
+:root{--track:#b9472f;--deep:#8f321f;--chalk:#fff6e6;--ink:#1c1a22;--lime:#d8f04a;--paper:#fff6e6;--mute:#6a5d58}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.5 "Helvetica Neue",Arial,sans-serif}
+h1,h2,.big{font-family:"Avenir Next Condensed","Arial Narrow","Roboto Condensed",sans-serif;font-weight:800;line-height:1;margin:0;letter-spacing:-.01em}
+header,main,footer{max-width:1180px;margin:auto;padding:0 24px}
+header{padding-top:28px;padding-bottom:16px}
+h1{font-size:clamp(42px,7vw,88px)}
+h2{font-size:30px}
+#wrap{background:var(--track);border-block:6px solid var(--ink)}
+canvas{display:block;width:100%;max-width:1400px;margin:auto}
+main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px 56px;padding-top:24px;padding-bottom:48px;align-items:start}
+main.solo{grid-template-columns:minmax(0,46rem)}
+p{margin:10px 0;max-width:60ch}
+.big{font-size:clamp(28px,3.4vw,42px);margin-bottom:8px;line-height:1.08}
+button{font:inherit;font-weight:700;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:4px;padding:10px 16px;cursor:pointer;min-height:48px}
+button:hover:not(:disabled){background:var(--lime)}
+button.go{background:var(--ink);color:#fff}
+button.go:hover:not(:disabled){background:var(--deep)}
+button[aria-pressed=true]{background:var(--lime)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:4px solid #1b5cff;outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+fieldset{border:0;padding:0;margin:0 0 14px}
+legend{font-weight:700;padding:0;margin-bottom:6px}
+.part{display:flex;width:100%;justify-content:space-between;gap:14px;text-align:left;margin:0 0 -3px;border-radius:0;font-weight:400}
+.part b{display:block}.part span:last-child{font-weight:700;white-space:nowrap;align-self:center}
+.part[aria-checked=false]{background:#eadfce;color:var(--mute)}
+#credits{list-style:none;padding:0;margin:10px 0}
+#credits li{border-top:2px solid var(--ink);padding:9px 0;display:grid;grid-template-columns:9.5em 1fr;gap:14px}
+#credits li.q{color:var(--mute)}
+#credits b{font-weight:700}
+footer{border-top:6px solid var(--ink);padding-top:32px;padding-bottom:56px}
+footer>div{display:grid;grid-template-columns:1fr 1fr;gap:8px 56px}
+[hidden]{display:none!important}
+@media(max-width:820px){main,footer>div{grid-template-columns:minmax(0,1fr)}header,main,footer{padding-left:16px;padding-right:16px}#credits li{grid-template-columns:8em 1fr}}
+</style>
+</head>
+<body>
+<header><h1 id="title">This fly has no brain.</h1></header>
+<div id="wrap"><canvas id="c" role="img" aria-label="Simulated flies walking along a track"></canvas></div>
+<main class="solo" id="main">
+<section>
+  <div id="say" aria-live="polite"></div>
+  <div class="row" id="acts"></div>
+  <div id="bench" hidden>
+    <fieldset><legend>Wiring in the lower fly</legend><div class="row" id="wiring"></div></fieldset>
+    <fieldset><legend>Parts people made. Tap one to change it.</legend><div id="parts"></div></fieldset>
+    <fieldset><legend>Your bet: which fly ends up further along the track?</legend><div class="row" id="bets"></div></fieldset>
+  </div>
+</section>
+<section id="card" hidden>
+  <h2>Who does what?</h2>
+  <p id="count"></p>
+  <ul id="credits"></ul>
+</section>
+</main>
+<footer><div>
+<section><h2>What is real here</h2>
+<p>The wiring: 2,721 neurons between the looming detectors and the steering, speed and escape neurons of one male fruit fly (MaleCNS v1.0, CC BY 4.0). The body is NeuroMechFly in the MuJoCo physics engine. Each run was simulated beforehand; nothing is calculated in your browser.</p></section>
+<section><h2>What is not</h2>
+<p>This is a model, not a fly. The rest of the brain is silent, the neurons are simple rate units, and people wrote the leg program, the go signal and the rule that an escape signal means "slow down".</p>
+<p>We chose the race and the brake switch after seeing that the wired fly was slower. The slowing was not a planned test. Eight starts are shown, with the ball from the left in half of them.</p></section>
+</div></footer>
+<script>
+const D=/*DATA*/null;
+const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const INK='#1c1a22',CHALK='#fff6e6',LIME='#d8f04a';
+const NAME={no_brain:'No brain',real:'Real wiring',rewired:'Scrambled wiring',sign_shuffled:'Shuffled signs'};
+const LEGS=[0,1,2,3,4,5];
+let raw,S={seed:D.seeds[0],w:'real',go:1,brake:1,up:0,legs:1},runs=0,right=0,found={},lanes=[],T=0,playing=0,loop=0,last=0,onEnd=null,swarm=0,caption='';
+
+/* ---- clips ---- */
+const cache={};
+function clip(key){
+  if(cache[key])return cache[key];
+  const m=D.clips[key],n=m.n,C=D.cols,a=new Float32Array(n*C),v=new Int16Array(raw,m.at,n*C);
+  for(let c=0;c<C;c++){let s=0;for(let i=0;i<n;i++){s+=v[c*n+i];a[i*C+c]=s*D.mm}}
+  // Every fly starts at the origin and faces along the track.
+  const hx=a[3]-a[0],hy=a[4]-a[1],r=Math.hypot(hx,hy),cx=hx/r,sx=hy/r,x0=a[0],y0=a[1];
+  for(let i=0;i<n;i++)for(let j=0;j<C;j+=3){const k=i*C+j,x=a[k]-x0,y=a[k+1]-y0;a[k]=x*cx+y*sx;a[k+1]=-x*sx+y*cx}
+  return cache[key]={...m,a,C};
+}
+function keyFor(w,seed,s=S){
+  if(!s.legs)return seed+'-no_brain-010';
+  return w=='no_brain'?`${seed}-no_brain-${s.go}10`:`${seed}-${w}-${s.go}${s.brake}${s.up}`;
+}
+function pose(c,t){
+  const f=Math.min(t/D.frame_ms,c.n-1),i=Math.floor(f),j=Math.min(i+1,c.n-1),u=f-i,o=new Float32Array(c.C);
+  for(let k=0;k<c.C;k++)o[k]=c.a[i*c.C+k]*(1-u)+c.a[j*c.C+k]*u;
+  return o;
+}
+const ahead=c=>c.a[(c.n-1)*c.C];
+
+/* ---- drawing ---- */
+const cv=$('c'),g=cv.getContext('2d');let W=0,H=0,tall=false;
+function size(){const r=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;tall=W<640;H=tall?Math.min(innerHeight*.62,W*1.35):Math.min(innerHeight*.58,W*.46);cv.style.height=H+'px';cv.width=W*r;cv.height=H*r;g.setTransform(r,0,0,r,0,0);draw()}
+function fly(p,brain,alpha,s){
+  const P=i=>[p[3*i],p[3*i+1],p[3*i+2]];
+  g.globalAlpha=alpha;g.lineCap=g.lineJoin='round';g.strokeStyle=INK;
+  for(const l of LEGS){const q=[0,1,2,3,4].map(k=>P(3+l*5+k));
+    for(let k=1;k<5;k++){g.lineWidth=[0,.17,.14,.1,.07][k];g.beginPath();g.moveTo(q[k-1][0],q[k-1][1]);g.lineTo(q[k][0],q[k][1]);g.stroke()}
+    if(q[4][2]<.12){g.fillStyle=CHALK;g.beginPath();g.arc(q[4][0],q[4][1],.08,0,7);g.fill()}}
+  const t=P(0),h=P(1),ab=P(2),an=Math.atan2(h[1]-t[1],h[0]-t[0]),bn=Math.atan2(t[1]-ab[1],t[0]-ab[0]);
+  const oval=(x,y,a,b,r,f)=>{g.beginPath();g.ellipse(x,y,a,b,r,0,7);if(f){g.fillStyle=f;g.fill()}};
+  oval((t[0]+ab[0])/2-.1*Math.cos(bn),(t[1]+ab[1])/2-.1*Math.sin(bn),.85,.43,bn,'#4a3a33');
+  oval(t[0]+.1*Math.cos(an),t[1]+.1*Math.sin(an),.52,.44,an,INK);
+  for(const d of[-1,1]){const r=bn+d*.2;oval(t[0]-1.05*Math.cos(r),t[1]-1.05*Math.sin(r),1.1,.3,r,'rgba(255,246,230,.38)')}
+  const x=h[0]+.2*Math.cos(an),y=h[1]+.2*Math.sin(an);
+  for(const d of[-1,1])oval(x-d*.34*Math.sin(an),y+d*.34*Math.cos(an),.22,.17,an,'#e8402a');
+  // The head is an empty ring without a brain, and lit with one.
+  oval(x,y,.27,.31,an,brain?LIME:'#b9472f');g.lineWidth=.08;g.strokeStyle=brain?INK:CHALK;g.stroke();
+  g.globalAlpha=1;
+}
+function draw(){
+  if(!raw||!W)return;
+  g.fillStyle='#b9472f';g.fillRect(0,0,W,H);
+  const L=lanes.length;if(!L)return;
+  // Long axis = along the track. On phones the track runs up the screen.
+  const long=tall?H:W,cross=(tall?W:H)/L;
+  let lo=-3,hi=14,side=3;
+  for(const l of lanes)for(const c of l.clips)for(let i=0;i<c.n;i+=5){const x=c.a[i*c.C],y=c.a[i*c.C+1];lo=Math.min(lo,x-3);hi=Math.max(hi,x+3);side=Math.max(side,Math.abs(y)+2)}
+  const s=Math.min(long/(hi-lo),cross/(2*side));
+  lanes.forEach((l,i)=>{
+    g.save();g.beginPath();tall?g.rect(i*cross,0,cross,H):g.rect(0,i*cross,W,cross);g.clip();
+    g.save();
+    if(tall){g.translate((i+.5)*cross,H+lo*s);g.rotate(-Math.PI/2)}else g.translate(-lo*s,(i+.5)*cross);
+    g.scale(s,-s);
+    const far=long/s+lo;
+    for(let x=0;x<far;x+=5){g.strokeStyle=CHALK;g.globalAlpha=x?.35:1;g.lineWidth=x?.05:.16;g.beginPath();g.moveTo(x,-99);g.lineTo(x,99);g.stroke()}
+    g.globalAlpha=1;
+    const many=l.clips.length>1;
+    for(const c of l.clips){
+      g.strokeStyle=CHALK;g.lineWidth=.07;g.globalAlpha=many?.6:.9;g.beginPath();
+      const m=Math.min(T/D.frame_ms,c.n-1);for(let f=0;f<=m;f++)g.lineTo(c.a[f*c.C],c.a[f*c.C+1]);g.stroke();g.globalAlpha=1;
+    }
+    for(const c of l.clips){const p=pose(c,T);
+      if(!many&&l.ball){g.fillStyle='#2b1a4d';g.beginPath();g.arc(p[c.C-2],p[c.C-1],1,0,7);g.globalAlpha=.85;g.fill();g.globalAlpha=1}
+      fly(p,l.brain,many?.55:1,s)}
+    g.restore();
+    g.fillStyle=INK;g.font=`800 ${tall?15:18}px "Avenir Next Condensed","Arial Narrow",sans-serif`;g.textBaseline='top';
+    const x=tall?i*cross+8:12,y=tall?8:i*cross+10,w=g.measureText(l.name).width;
+    g.fillStyle=l.brain?LIME:CHALK;g.fillRect(x,y,w+14,tall?23:27);g.fillStyle=INK;g.fillText(l.name,x+7,y+4);
+    for(let x5=5;x5<far;x5+=5){const px=(x5-lo)*s;g.fillStyle=CHALK;g.font='600 12px Arial';tall?(i==0&&g.fillText(x5+' mm',4,H-px-15)):(i==L-1&&g.fillText(x5+' mm',px+4,H-42))}
+    g.restore();
+    if(i){g.strokeStyle=CHALK;g.lineWidth=3;g.beginPath();tall?(g.moveTo(i*cross,0),g.lineTo(i*cross,H)):(g.moveTo(0,i*cross),g.lineTo(W,i*cross));g.stroke()}
+  });
+  // Drawn into the picture on purpose, so a screen recording keeps it.
+  g.fillStyle=INK;g.fillRect(0,H-26,W,26);g.fillStyle=CHALK;g.font=`700 ${W<640?11:14}px Arial`;g.textBaseline='middle';g.textAlign='center';
+  g.fillText(caption,W/2,H-12.5,W-12);g.textAlign='left';
+}
+function tick(now){
+  if(playing){T+=Math.min(now-last,60)*.2;const end=Math.max(...lanes.flatMap(l=>l.clips.map(c=>(c.n-1)*D.frame_ms)));
+    if(T>=end+(loop?120:0)){if(loop)T=0;else{T=end;playing=0;const f=onEnd;onEnd=null;f&&f()}}
+    draw()}
+  last=now;requestAnimationFrame(tick);
+}
+function show(set,after,looping){
+  lanes=set;loop=looping?1:0;onEnd=after;T=0;playing=1;
+  const f=S.up&&S.legs&&set.length>1?D.clips[keyFor(S.w,S.seed)].factor:0;
+  caption=(S.legs?'A hand-written leg program does the stepping':'Leg program unplugged')+(f>1.05?`. Steering turned up ${f.toFixed(f<10?1:0)}× by us`:'')+'. Simulation, 5× slow';
+  if(still){T=1e4;draw();if(looping)playing=0}else draw();
+}
+const pair=()=>[{name:NAME.no_brain,brain:0,ball:1,clips:[clip(keyFor('no_brain',S.seed))]},{name:NAME[S.w],brain:1,ball:1,clips:[clip(keyFor(S.w,S.seed))]}];
+const crowd=()=>[['no_brain',0],[S.w,1]].map(([w,b])=>({name:`${NAME[w]}, all ${D.seeds.length} starts`,brain:b,clips:D.seeds.map(s=>clip(keyFor(w,s)))}));
+
+/* ---- words ---- */
+const mm=x=>(x<0?'−':'')+Math.abs(x).toFixed(1)+' mm';
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const avg=(w,s)=>mean(D.seeds.map(k=>D.clips[keyFor(w,k,s)].fwd));
+const base={go:1,brake:1,up:0,legs:1};
+const CREDIT={
+ step:['Stepping',()=>'The leg program. Unplug it and neither fly moves a leg, whatever its brain does.'],
+ go:['Walking on',()=>`Our constant go signal. Without it the brainless fly stands still, and the real wiring averages ${mm(avg('real',{...base,go:0}))} along the track.`],
+ slow:['Slowing down',()=>`Shared. The wiring raises the escape signal; we wrote the rule that turns it into braking. With the brake wire: ${mm(avg('real',base))}. Without it: ${mm(avg('real',{...base,brake:0}))}. No brain: ${mm(avg('no_brain',base))}.`],
+ drift:['Wandering off line',()=>{const t=D.seeds.map(k=>D.clips[keyFor('no_brain',k,base)].turn);return `The leg program's random start. With no brain at all, the fly turns between ${Math.min(...t).toFixed(0)}° and +${Math.max(...t).toFixed(0)}°.`}],
+ steer:['Steering',()=>`Almost nothing you can see, until we turn this signal up ${D.clips[keyFor('real',D.seeds[0],{...base,up:1})].factor.toFixed(0)}× by hand.`],
+ real:['Needing the real wiring',()=>`Scrambled brains brake too, usually less. Average distance: real ${mm(avg('real',base))}, scrambled ${mm(avg('rewired',base))}, shuffled signs ${mm(avg('sign_shuffled',base))}.`]};
+function credits(){
+  const n=Object.keys(found).length;$('count').textContent=n<6?`${n} of 6 worked out. Change one thing, then bet.`:'All six worked out. You just ran the controls that most brain-in-a-body demos leave out.';
+  $('credits').innerHTML=Object.entries(CREDIT).map(([k,[t,f]])=>found[k]?`<li><b>${t}</b><span>${f()}</span></li>`:`<li class="q"><b>${t}</b><span>Not tested yet</span></li>`).join('');
+}
+function acts(list){$('acts').replaceChildren(...list.map(([t,f,c])=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;if(c)b.className=c;return b}))}
+const say=h=>$('say').innerHTML=h;
+function judge(){const a=ahead(clip(keyFor('no_brain',S.seed))),b=ahead(clip(keyFor(S.w,S.seed)));return{a,b,win:Math.abs(a-b)<1?'tie':a>b?'none':'brain'}}
+
+/* ---- flow ---- */
+function intro(){
+  show([{name:'No brain',brain:0,clips:[clip(keyFor('no_brain',S.seed))]}],null,1);
+  say('<p class="big">Watch it walk.</p><p>Its head is empty. So who is moving the legs?</p>');
+  acts([['Race it against a fly with a real brain\'s wiring',first,'go'],...(still?[['Play',()=>{T=0;playing=1}]]:[])]);
+}
+function first(){
+  $('title').textContent='Brain against no brain.';
+  lanes=pair();T=0;playing=0;caption='A hand-written leg program does the stepping. Simulation, 5× slow';draw();
+  say('<p class="big">Which fly gets further?</p><p>Same body, same start. A dark ball rolls at each fly from the side. The lower fly has wiring copied from a real fly\'s brain.</p>');
+  acts([['No brain',()=>race('none')],['Real wiring',()=>race('brain')],['A tie',()=>race('tie')]]);
+}
+let changed=null;
+function race(bet){
+  acts([]);$('bench').hidden=true;say('<p class="big">Go!</p>');
+  show(pair(),()=>result(bet));
+}
+function result(bet){
+  const j=judge(),ok=bet==j.win;runs++;right+=ok;
+  const c=clip(keyFor(S.w,S.seed)),n=clip(keyFor('no_brain',S.seed));
+  let h=j.win=='tie'?'A tie, within a millimetre.':j.win=='none'?'The brainless fly gets further.':`The fly with ${NAME[S.w].toLowerCase()} gets further.`;
+  if(!S.legs)h='Neither fly takes a step.';
+  let t=`No brain: ${mm(j.a)}. ${NAME[S.w]}: ${mm(j.b)}. `+(ok?'You called it.':'Not what you bet.');
+  if(j.b<-.5)t+=' It walked backwards: with no go signal, the brake rule is the strongest command left.';
+  const hits=[n.hit&&'the brainless fly',c.hit&&'the wired fly'].filter(Boolean);if(hits.length)t+=` The ball reached ${hits.join(' and ')}, which ends that run.`;
+  if(S.up&&S.legs)t+=` It turned ${Math.abs(c.turn).toFixed(0)}° ${c.turn>0?'left':'right'}; the brainless fly turned ${Math.abs(n.turn).toFixed(0)}° ${n.turn>0?'left':'right'}.`;
+  if(runs==1)t+='</p><p>Did the brain do that, or did we? Change one part below and find out.';
+  if(changed)found[changed]=1;
+  say(`<p class="big">${h}</p><p>${t}</p>`+(runs>1?`<p>Bets right: ${right} of ${runs}.</p>`:''));
+  bench();
+}
+function set(k,v,why){S[k]=v;changed=why;lanes=pair();T=0;playing=0;loop=0;onEnd=null;show(lanes,null);playing=0;T=0;draw();bench();say('<p class="big">Changed. Place your bet.</p>');acts([])}
+function bench(){
+  $('main').className='';$('bench').hidden=$('card').hidden=false;
+  const btn=(t,on,f)=>{const b=document.createElement('button');b.textContent=t;if(on!=null)b.setAttribute('aria-pressed',on);b.onclick=f;return b};
+  const keep=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.k:null;
+  $('wiring').replaceChildren(...['real','rewired','sign_shuffled'].map(w=>{const b=btn(NAME[w],S.w==w,()=>set('w',w,w=='real'?null:'real'));b.dataset.k=w;return b}));
+  const P=[['legs','Leg program','Turns two numbers into six stepping legs','step'],['go','Go signal','A constant push to walk','go'],['brake','Brake wire','Escape signal means slow down','slow'],['up','Steering volume','How loudly we play the brain\'s turn signal','steer']];
+  $('parts').replaceChildren(...P.map(([k,t,d,w])=>{const b=document.createElement('button');b.className='part';b.dataset.k=k;b.setAttribute('role','switch');b.setAttribute('aria-checked',!!S[k]);
+    b.innerHTML=`<span><b>${t}</b>${d}</span><span>${k=='up'?(S[k]?'Turned up':'Normal'):S[k]?'Plugged in':'Unplugged'}</span>`;b.onclick=()=>set(k,S[k]?0:1,(k=='up'?!S[k]:S[k])?w:null);return b}));
+  $('bets').replaceChildren(btn('No brain',null,()=>race('none')),btn(NAME[S.w],null,()=>race('brain')),btn('A tie',null,()=>race('tie')));
+  acts([['New start',()=>{const i=D.seeds.indexOf(S.seed);set('seed',D.seeds[(i+1)%D.seeds.length],'drift')}],[`Release all ${D.seeds.length} starts`,()=>{show(crowd(),()=>{found.drift=1;const a=avg('no_brain',S),b=avg(S.w,S);say(`<p class="big">Averages: no brain ${mm(a)}, ${NAME[S.w].toLowerCase()} ${mm(b)}.</p><p>Each fly differs only in how its leg program started${S.w=='real'?'':' and in how its wiring was scrambled'}.</p>`);credits()})}],['Watch again',()=>show(lanes,null)]]);
+  if(keep){const e=document.querySelector(`[data-k="${keep}"]`);e&&e.focus()}
+  credits();
+}
+(async()=>{
+  const z=Uint8Array.from(atob(D.blob),c=>c.charCodeAt(0));
+  raw=await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  addEventListener('resize',size);size();intro();size();requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
