@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import csv
 import gzip
 import json
 import os
@@ -106,6 +107,16 @@ def check_against_v3(eps: list[dict[str, Any]]) -> float:
     return worst
 
 
+def own_scale_paths() -> dict[str, float]:
+    """Mean path length with each brain on its own scale (spread-v3 A, seeds 10-29, both sides)."""
+    paths: dict[str, list[float]] = {w: [] for w in WIRINGS}
+    with (Path("runs/spread-v3/A") / DATASET / "episodes.csv").open(newline="") as f:
+        for row in csv.DictReader(f):
+            if int(row["seed"]) >= 10 and row["variant"] in paths:
+                paths[row["variant"]].append(float(row["path_length_mm"]))
+    return {w: round(sum(v) / len(v), 3) for w, v in paths.items()}
+
+
 def build() -> None:
     eps = load_all()
     n_rigs = Counter(e["seed"] for e in eps)
@@ -129,7 +140,7 @@ def build() -> None:
             "at": offset,
             "n": len(a),
             "path": round(e["path_length_mm"], 2),
-            "fwd": round(e["forward_mm"], 2),
+            "fwd": round(e["forward_mm"], 4),
             "turn": round(e["dheading_deg"], 2),
             "hit": e["hit"],
             "factor": e["turn_factor"] and round(e["turn_factor"], 1),
@@ -144,6 +155,7 @@ def build() -> None:
         "seeds": seeds,
         "sides": {e["seed"]: e["side"] for e in eps},
         "clips": clips,
+        "own_scale_path_mm": own_scale_paths(),
         "blob": base64.b64encode(gzip.compress(bytes(blob), 9, mtime=0)).decode(),
     }
     PLAY.mkdir(exist_ok=True)

@@ -2,6 +2,22 @@
 
 Running log so a later session can resume. Newest entry first. Scope: `PLAN.md`.
 
+## 2026-12-23: playtest fixes (branch feat/no-brain)
+
+Three simulated players (reports in `docs/playtests/`). Each finding was rechecked against the saved runs.
+
+- Wording corrected. "Leg program unplugged" is now "Leg link": no walking command arrives, and both
+  lanes show one standing recording. "Volume limiter" is now "Steering volume", a setting and not a part.
+- "Shuffled brains slow the fly less" was removed. It holds on the shared scale (spread-v3 B). With each
+  brain on its own scale (spread-v3 A, seeds 10 to 29) it reverses: mean path 9.4 mm real, 8.3 mm shuffled.
+- Turns are always given as away from or toward the ball. The dead-heat line is 0.35 mm everywhere, so
+  the real wiring and both shuffles now lose all 8 starts with every cable in.
+- New opening: the brainless fly walks past the ball first, then the race. Cables arrive after the first
+  one is pulled, and there is an ending. "I know this field" gives names, methods and a choice of rival.
+- Keyboard: held and doubled presses do one thing, a short drag springs back, focus stays on the page
+  during a race, and distances are in the announced text.
+- The page says that the eight starts are one brain, not eight flies.
+
 ## 2026-12-23: live-sport interface (branch feat/no-brain)
 
 - The owner picked direction A: back a fly, watch the race, pull a cable off the wired fly, run it
